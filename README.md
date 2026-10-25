@@ -1,58 +1,357 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# RupShika Store
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel storefront + admin console for a small ecommerce shop.
 
-## About Laravel
+- Storefront: `/`
+- Admin console: `/admin`
+- PHP 8.3, Laravel 13, MySQL, Tailwind CSS 4, Vite
+- No Redis required — cache uses the file store
+- Checkout is cash on delivery
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Tool | Version |
+|---|---|
+| PHP | 8.3+ |
+| Composer | 2.x |
+| Node.js | 22 LTS |
+| npm | 10+ |
+| MySQL | 8.0+ |
+| Web server | Nginx / Apache / Laravel Herd |
 
-## Learning Laravel
+Required PHP extensions:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+bcmath, ctype, curl, dom, fileinfo, gd, mbstring, openssl,
+pdo, pdo_mysql, tokenizer, xml, zip
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+SQLite is optional for tests:
 
-## Contributing
+```text
+pdo_sqlite, sqlite3
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 2. Install
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+Windows PowerShell:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 3. Configure `.env`
+
+Create the database first, then update:
+
+```sql
+CREATE DATABASE ecom CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+```env
+APP_NAME=RupShika
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=ecom
+DB_USERNAME=root
+DB_PASSWORD=
+
+SESSION_DRIVER=database
+QUEUE_CONNECTION=database
+CACHE_STORE=file
+
+MAIL_MAILER=log
+MAIL_FROM_ADDRESS=hello@example.com
+```
+
+Optional for Bing/Yandex:
+
+```env
+INDEXNOW_KEY=
+```
+
+Generate a key:
+
+```bash
+php -r "echo bin2hex(random_bytes(16)), PHP_EOL;"
+```
+
+---
+
+## 4. Database
+
+```bash
+php artisan migrate
+```
+
+Seed local data:
+
+```bash
+php artisan db:seed
+```
+
+This creates the permission catalog, roles, couriers, and the four policy pages. It also creates a test `users` row — do not run `db:seed` on production.
+
+Production seed only:
+
+```bash
+php artisan migrate --force
+php artisan db:seed --class=RolePermissionSeeder --force
+php artisan db:seed --class=CourierSeeder --force
+php artisan db:seed --class=PageSeeder --force
+```
+
+---
+
+## 5. Storage
+
+```bash
+php artisan storage:link
+```
+
+Windows symlink fails if Developer Mode is off. Enable Developer Mode or run the terminal as Administrator.
+
+Uploaded product images are stored on the `public` disk and served from `/storage`.
+
+---
+
+## 6. Frontend assets
+
+Development:
+
+```bash
+npm install
+npm run dev
+```
+
+Production build:
+
+```bash
+npm ci
+npm run build
+```
+
+If you see **“Unable to locate file in Vite manifest”**, run `npm run build` or `npm run dev`.
+
+---
+
+## 7. Create the first admin
+
+Seeding does not create an admin account. Create one:
+
+```bash
+php artisan tinker
+```
+
+```php
+$admin = App\Models\Admin::create([
+    'name' => 'Store Admin',
+    'email' => 'admin@example.com',
+    'password' => 'change-this-password',
+]);
+
+$admin->roles()->attach(
+    App\Models\Role::where('slug', 'super-admin')->first()
+);
+```
+
+Sign in at:
+
+```text
+http://localhost:8000/admin/login
+```
+
+Change the password immediately.
+
+---
+
+## 8. Run locally
+
+Recommended:
+
+```bash
+composer run dev
+```
+
+That starts the PHP server, queue listener, and Vite.
+
+Or separately:
+
+```bash
+php artisan serve
+npm run dev
+```
+
+Open `http://localhost:8000`.
+
+---
+
+## 9. First admin setup
+
+After signing in:
+
+1. **Settings → General Settings**
+   - Shop name
+   - Contact phone, email, address
+   - Logo and favicon
+   - Primary and secondary colours
+   - Meta title, description, keywords
+
+2. **Settings → Security**
+   - Enable reCAPTCHA v3 if needed
+   - Site key, secret key, minimum score
+
+3. **Settings → Delivery Charge**
+   - Add delivery areas and charges
+
+4. **Settings → Couriers**
+   - Add Pathao / Steadfast credentials
+
+5. **Settings → Tracking Integrations**
+   - Meta Pixel + conversions token
+   - TikTok Pixel + events token
+   - GA4 and GTM IDs
+
+6. **Settings → Pages**
+   - Write About, Privacy, Return, and Delivery pages
+
+7. **Products / Categories / Slider**
+   - Add categories first
+   - Add products with images, price, stock and variants
+   - Upload slider images
+
+---
+
+## 10. Cache
+
+The storefront uses file cache. No Redis needed.
+
+```env
+CACHE_STORE=file
+```
+
+Cached:
+
+- Settings
+- Navigation categories
+- Home page data
+- Category listing first page
+- Tracking config
+
+Product, image, variant, category, slider, page, setting, or tracking change clears the affected cache automatically.
+
+Clear manually:
+
+```bash
+php artisan cache:clear
+```
+
+For multiple servers or a load balancer, use `CACHE_STORE=database` because the file cache is per server.
+
+---
+
+## 11. Production checklist
+
+`.env`:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://your-domain.com
+SESSION_SECURE_COOKIE=true
+SESSION_ENCRYPT=true
+CACHE_STORE=file
+```
+
+Deploy:
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci
+npm run build
+php artisan migrate --force
+php artisan storage:link
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan cache:clear
+```
+
+Required:
+
+- Web server document root points to `public/`
+- HTTPS enabled
+- `storage/` and `bootstrap/cache/` writable
+- Remove `public/hot` and `public/_cascade-probe.html` if present
+- Create the admin account
+- Seed roles, couriers and pages
+- Configure tracking and reCAPTCHA
+- Submit `https://your-domain.com/sitemap.xml` to Search Console
+
+Full production notes: [docs/PRODUCTION-SEO.md](docs/PRODUCTION-SEO.md)
+
+---
+
+## 12. Tests
+
+```bash
+php artisan test
+```
+
+Focused:
+
+```bash
+php artisan test tests/Feature/FrontendProductPageTest.php
+vendor/bin/pint --dirty --format agent
+```
+
+Tests use SQLite in memory. Ensure `pdo_sqlite` and `sqlite3` are enabled.
+
+---
+
+## 13. Common issues
+
+| Problem | Fix |
+|---|---|
+| Vite manifest missing | `npm run build` or `npm run dev` |
+| Images 404 | `php artisan storage:link` |
+| 419 Page Expired | clear cookies/session; check `APP_KEY` |
+| Admin login fails | create an admin and attach `super-admin` |
+| Assets still point to `localhost:5173` | remove `public/hot`, then rebuild |
+| Cache stale | `php artisan cache:clear` |
+| Permission denied | make `storage/` and `bootstrap/cache/` writable |
+| CSS changes missing | `npm run build` |
+| `pdo_sqlite` missing during tests | enable the PHP extension |
+
+---
+
+## 14. Useful commands
+
+```bash
+php artisan route:list
+php artisan migrate:status
+php artisan optimize:clear
+php artisan cache:clear
+php artisan config:show cache
+composer run dev
+composer run test
+```
