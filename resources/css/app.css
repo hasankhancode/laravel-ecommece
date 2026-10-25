@@ -1,0 +1,1703 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/*
+ * RupShika frontend tokens.
+ *
+ * The frontend is its own world. It shares no token, class or component with the
+ * console system in admin.css: the console is a ruled sheet over a cool ground, and
+ * this is warm paper under an editorial display face.
+ *
+ * The shop's two colours arrive at render time from Settings and are written onto
+ * :root as --store-accent and --store-secondary. Nothing here hardcodes them, so a
+ * shop that changes its colour changes the frontend without a rebuild.
+ */
+@theme {
+    --font-sans: 'Open Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Open Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-paper: #f8f5ef;
+    --color-paper-deep: #f1ece1;
+    --color-surface: #fffdf8;
+    --color-ink: #16150f;
+    --color-ink-soft: #45423a;
+    --color-ink-muted: #6a655a;
+    --color-line: #e2dbcd;
+    --color-line-strong: #b6ad9c;
+    --color-night: #121410;
+    --color-night-soft: #1b1e18;
+
+    --color-accent: var(--store-accent, #0e6b63);
+    --color-accent-hover: var(--store-accent-hover, #0a544e);
+    --color-accent-soft: var(--store-accent-soft, #e3ede9);
+
+    --radius-window: 2px;
+}
+
+@layer base {
+    :root {
+        --store-accent: #0e6b63;
+        --store-accent-hover: #0a544e;
+        --store-accent-soft: #e3ede9;
+        --store-secondary: #3d4644;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background-color: #ffffff;
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+        background-color: color-mix(in oklab, var(--color-accent) 20%, transparent);
+        color: var(--color-ink);
+    }
+
+    textarea,
+    input {
+        caret-color: var(--color-accent);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+    }
+
+    /* Tailwind 4 leaves buttons on the browser's default arrow. Anything the pointer can
+       press says so; anything disabled says it cannot. */
+    a[href],
+    button:not([disabled]),
+    [role='button']:not([aria-disabled='true']),
+    summary,
+    label[for],
+    select,
+    input[type='checkbox'],
+    input[type='radio'],
+    input[type='submit'],
+    input[type='file'] {
+        cursor: pointer;
+    }
+
+    button[disabled],
+    [aria-disabled='true'],
+    [aria-disabled='true'] * {
+        cursor: not-allowed;
+    }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-line-strong) transparent;
+    }
+}
+
+@utility micro {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+@utility display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+}
+
+@utility money {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+}
+
+/* The frontend's one authored entrance: the wordmark settles, once, on arrival. */
+@keyframes store-rise {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+
+.store-rise {
+    animation: store-rise 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.store-rise-late {
+    animation: store-rise 720ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+/* Phones: the department band moves into the drawer. */
+@media (max-width: 767px) {
+    .store-cat-band {
+        display: none;
+    }
+}
+
+/* More: hover opens on a pointer, focus opens from the keyboard, click opens on touch. */
+.store-more {
+    position: relative;
+}
+
+.store-more-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 268px;
+    padding: 8px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    box-shadow: 0 24px 48px -28px rgb(22 21 15 / 0.45), 0 2px 6px -4px rgb(22 21 15 / 0.2);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 160ms ease, transform 160ms ease, visibility 160ms;
+}
+
+.store-more:hover .store-more-panel,
+.store-more:focus-within .store-more-panel,
+.store-more[data-open='true'] .store-more-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.store-more-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--color-ink-soft);
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+a.store-more-row:hover {
+    background-color: var(--color-paper-deep);
+    color: var(--color-ink);
+}
+
+.store-more-row svg {
+    color: var(--color-accent);
+}
+
+.store-more-row[aria-disabled='true'] {
+    color: var(--color-ink-muted);
+    cursor: not-allowed;
+}
+
+.store-more-row[aria-disabled='true'] svg {
+    color: var(--color-line-strong);
+}
+
+.store-more-rule {
+    height: 1px;
+    margin: 6px 12px;
+    background-color: var(--color-line);
+}
+
+/* Category shelf: a warm tint of the shop's own colour, ruled with the same accent.
+   Flat links; the current department carries a 2px accent rule. */
+.store-cat-band {
+    background-color: color-mix(in oklab, var(--color-accent) 10%, var(--color-surface));
+    border-top: 1px solid var(--color-accent);
+    border-bottom: 1px solid color-mix(in oklab, var(--color-accent) 16%, transparent);
+}
+
+.store-cat-scroll {
+    scrollbar-width: none;
+}
+
+.store-cat-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.store-cat-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 45;
+    min-width: 228px;
+    padding: 8px;
+    background-color: var(--color-surface);
+    border: 1px solid color-mix(in oklab, var(--color-accent) 22%, var(--color-line));
+    border-top: 1px solid var(--color-accent);
+    border-radius: 2px;
+    box-shadow: 0 18px 40px -26px rgb(22 21 15 / 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 150ms ease, transform 150ms ease, visibility 150ms;
+}
+
+.store-cat:hover,
+.store-cat:focus-within {
+    z-index: 50;
+}
+
+.store-cat:hover .store-cat-panel,
+.store-cat:focus-within .store-cat-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+/* A nav item that has no route yet is present but inert: never a dead link. */
+.store-inert {
+    color: var(--color-ink-muted);
+    cursor: not-allowed;
+}
+
+/* Drawer */
+.store-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background-color: rgb(18 20 16 / 0.44);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 260ms ease, visibility 260ms;
+}
+
+.store-scrim[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+}
+
+.store-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 51;
+    display: flex;
+    width: min(440px, 100vw);
+    flex-direction: column;
+    background-color: var(--color-paper);
+    border-left: 1px solid var(--color-line);
+    transform: translate3d(100%, 0, 0);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    visibility: hidden;
+}
+
+.store-drawer-left {
+    right: auto;
+    left: 0;
+    border-right: 1px solid var(--color-line);
+    border-left: 0;
+    transform: translate3d(-100%, 0, 0);
+}
+
+.store-drawer[data-open='true'] {
+    transform: none;
+    visibility: visible;
+}
+
+.store-drawer[data-open='true'] .store-drawer-body {
+    animation: store-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.store-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: color 160ms ease;
+}
+
+/* Category shelf links: a flat green band, one pill per department, no chrome. */
+.store-cat-inner {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 12px;
+}
+
+@media (min-width: 640px) {
+    .store-cat-inner {
+        padding-inline: 20px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .store-cat-inner {
+        padding-inline: 40px;
+    }
+}
+
+.store-cat-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+/* The dropdown must escape the shelf: an overflow scroll box on either axis clips it,
+   and the panel would be cut off at the band's edge and slide with the row. */
+@media (min-width: 1024px) {
+    .store-cat-nav {
+        flex-wrap: wrap;
+        overflow: visible;
+    }
+}
+
+.store-cat-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.store-cat-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 13px;
+    border-radius: 2px;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--color-ink-soft);
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.store-cat-link:hover {
+    background-color: color-mix(in oklab, var(--color-accent) 14%, transparent);
+    color: var(--color-ink);
+}
+
+.store-cat-link.is-current,
+.store-cat-link[aria-current='page'] {
+    background-color: transparent;
+    box-shadow: inset 0 -2px 0 0 var(--color-accent);
+    color: var(--color-ink);
+    font-weight: 600;
+}
+
+/* On the light shelf the page's accent ring is the right ring. */
+.store-cat-band :focus-visible {
+    outline-color: var(--color-accent);
+}
+
+/* The slider that opens the shop: banners sit in a snap track, chrome floats over them. */
+.store-slider-track {
+    border-radius: var(--radius-window);
+    background-color: var(--color-paper-deep);
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+}
+
+.store-slider-track::-webkit-scrollbar {
+    display: none;
+}
+
+.store-slider-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: center;
+}
+
+@media (min-width: 640px) {
+    .store-slider-image {
+        aspect-ratio: 16 / 9;
+    }
+}
+
+@media (min-width: 1024px) {
+    .store-slider-image {
+        aspect-ratio: 16 / 5;
+    }
+}
+
+.store-slider-scrim {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 116px;
+    border-radius: 0 0 var(--radius-window) var(--radius-window);
+    background: linear-gradient(to top, rgb(12 14 11 / 0.42), transparent);
+    pointer-events: none;
+}
+
+.store-slider-button {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in oklab, var(--color-paper) 55%, transparent);
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--color-paper) 88%, transparent);
+    color: var(--color-ink);
+    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.store-slider-button:hover {
+    background-color: var(--color-paper);
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+.store-slider-button:active {
+    transform: scale(0.96);
+}
+
+.store-slider-dot {
+    display: block;
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: color-mix(in oklab, var(--color-paper) 55%, transparent);
+    transition: background-color 200ms ease, width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.store-slider-dot[aria-current='true'] {
+    width: 40px;
+    background-color: var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .store-slider-track {
+        scroll-behavior: auto;
+    }
+}
+
+/* Product cards: the photo is the tile, the words sit under it, no card box. */
+.store-tile-media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    background-color: var(--color-paper-deep);
+    border-radius: var(--radius-window);
+}
+
+.store-tile-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
+}
+
+/* The tile answers a pointer with the shop's colour, one hairline wide. */
+.store-tile-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-accent) 55%, transparent);
+    opacity: 0;
+    transition: opacity 260ms ease;
+    pointer-events: none;
+}
+
+.store-tile:hover .store-tile-media::after,
+.store-tile:focus-within .store-tile-media::after {
+    opacity: 1;
+}
+
+.store-tile:hover .store-tile-media img {
+    transform: scale(1.035);
+}
+
+.store-tile-sold {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 8px 10px;
+    background-color: color-mix(in oklab, var(--color-paper) 88%, transparent);
+    color: var(--color-ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .store-rise,
+    .store-rise-late,
+    .store-drawer[data-open='true'] .store-drawer-body {
+        animation: none;
+    }
+
+    .store-drawer,
+    .store-scrim,
+    .store-tile-media img,
+    .store-more-panel {
+        transition-duration: 1ms;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   The shop floor: the home page's card language. Warm paper ground, white
+   cards, one hairline and the shop's own colour doing all the talking.
+   --------------------------------------------------------------------------- */
+
+.store-home {
+    padding-bottom: 8px;
+}
+
+/* The shop-floor palette is global: the same card language is used on the home
+   page and on the catalog. Its colour tokens are derived from General Settings in
+   the frontend layout, so a change there repaints every surface below. */
+
+.store-wrap {
+    display: flex;
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    flex-direction: column;
+    gap: 32px;
+    padding-inline: 12px;
+    padding-top: 32px;
+}
+
+@media (min-width: 640px) {
+    .store-wrap {
+        padding-inline: 20px;
+    }
+}
+
+@media (min-width: 768px) {
+    .store-wrap {
+        gap: 36px;
+        padding-top: 40px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .store-wrap {
+        padding-inline: 40px;
+    }
+}
+
+.store-block {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Product shelves: two up on phones, three on tablets, five from laptop. */
+.store-product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (min-width: 768px) {
+    .store-product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .store-product-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+/* Hero: one rounded window, chrome floating over it, no frame of its own. */
+.store-hero-block {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 20px 12px 0;
+}
+
+@media (min-width: 640px) {
+    .store-hero-block {
+        padding-inline: 20px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .store-hero-block {
+        padding-inline: 40px;
+    }
+}
+
+.store-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background-color: var(--store-cream);
+    box-shadow: 0 1px 2px rgb(9 47 40 / 0.05);
+}
+
+.store-hero-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+.store-hero-track::-webkit-scrollbar {
+    display: none;
+}
+
+.store-hero-slide {
+    width: 100%;
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.store-hero-frame {
+    position: relative;
+}
+
+.store-hero-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 1;
+    object-fit: cover;
+    object-position: center;
+}
+
+.store-hero-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    transform: translateY(-50%);
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 999px;
+    background-color: rgb(255 255 255 / 0.96);
+    color: var(--store-ink);
+    opacity: 1;
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.store-hero-arrow:hover {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.05);
+}
+
+.store-hero-arrow:active {
+    transform: translateY(-50%) scale(0.97);
+}
+
+.store-hero-prev {
+    left: 12px;
+}
+
+.store-hero-next {
+    right: 12px;
+}
+
+.store-hero-dots {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    z-index: 2;
+    display: flex;
+    transform: translateX(-50%);
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background-color: rgb(9 47 40 / 0.28);
+    backdrop-filter: blur(6px);
+}
+
+.store-hero-dot {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border: 0;
+    border-radius: 999px;
+    background-color: rgb(255 255 255 / 0.7);
+    transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+}
+
+.store-hero-dot:hover {
+    background-color: #ffffff;
+}
+
+.store-hero-dot[aria-current='true'] {
+    width: 24px;
+    background-color: var(--store-accent, var(--color-accent));
+}
+
+.store-hero-fallback {
+    display: flex;
+    min-height: clamp(240px, 32vw, 380px);
+    align-items: center;
+    background:
+        radial-gradient(circle at 82% 22%, var(--store-accent-soft) 0, transparent 42%),
+        radial-gradient(circle at 12% 88%, color-mix(in oklab, var(--store-accent) 9%, #ffffff) 0, transparent 38%),
+        var(--store-cream);
+}
+
+.store-hero-fallback-body {
+    display: flex;
+    max-width: 640px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 32px 24px;
+}
+
+@media (min-width: 768px) {
+    .store-hero-fallback-body {
+        padding: 48px 56px;
+    }
+}
+
+.store-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--store-ink);
+}
+
+.store-hero-text {
+    max-width: 46ch;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--store-muted);
+}
+
+/* Section heads: a title, an honest count, and one quiet way onward. */
+.store-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--store-line);
+    padding-bottom: 10px;
+}
+
+.store-section-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--store-ink);
+}
+
+.store-section-sub {
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: var(--store-muted);
+}
+
+.store-link {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--store-accent-ink);
+    transition: color 160ms ease, gap 160ms ease;
+}
+
+.store-link:hover {
+    gap: 8px;
+    color: var(--store-ink);
+}
+
+/* Category tiles: the department's own icon on a cream round. */
+.store-cat-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+}
+
+@media (min-width: 768px) {
+    .store-cat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 32px;
+    }
+}
+
+/* An aisle index, not a card grid: the icon and the department name are one line,
+   and the row itself is the target. */
+.store-cat-tile {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 24px;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 16px;
+    background-color: transparent;
+    color: var(--store-ink);
+    transition: background-color 180ms ease, padding 180ms ease;
+}
+
+.store-cat-tile:hover {
+    padding-inline: 24px;
+    background-color: var(--store-accent-soft);
+}
+
+.store-cat-icon {
+    display: flex;
+    width: 48px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: transparent;
+}
+
+.store-cat-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.store-cat-letter {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--store-accent-ink);
+}
+
+.store-cat-name {
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--store-ink);
+}
+
+.store-cat-go {
+    display: inline-flex;
+    justify-content: flex-end;
+    color: var(--store-muted);
+    transition: transform 180ms ease, color 180ms ease;
+}
+
+.store-cat-tile:hover .store-cat-go {
+    transform: translateX(4px);
+    color: var(--store-accent-ink);
+}
+
+.store-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.store-button-dark {
+    background-color: var(--store-ink);
+    color: #ffffff;
+}
+
+.store-button-dark:hover {
+    background-color: color-mix(in oklab, var(--store-ink) 84%, var(--color-accent));
+}
+
+.store-button-outline {
+    border-color: var(--store-line);
+    background-color: var(--store-card);
+    color: var(--store-ink);
+}
+
+.store-button-outline:hover {
+    border-color: var(--store-accent);
+    background-color: var(--store-accent-soft);
+}
+
+.store-empty {
+    border-top: 1px solid var(--store-line);
+    padding: 56px 0;
+}
+
+.store-empty-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--store-ink);
+}
+
+.store-empty-text {
+    max-width: 42ch;
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--store-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .store-hero-track {
+        scroll-behavior: auto;
+    }
+
+    .store-hero-image,
+    .store-cat-icon,
+    .store-hero-arrow {
+        transition-duration: 1ms;
+    }
+}
+
+/* Phones: the same three sections as the mobile screen - the banner takes a square
+   window, the aisles become one swipeable rail, and the product cards take the
+   narrower type scale. */
+@media (max-width: 767px) {
+    .store-hero-arrow,
+    .store-hero-pause {
+        display: none;
+    }
+
+    .store-hero-image {
+        aspect-ratio: 1 / 1;
+    }
+
+    .store-hero-dots {
+        position: static;
+        left: auto;
+        transform: none;
+        z-index: auto;
+        justify-content: center;
+        padding: 8px 0 0;
+        background-color: transparent;
+        backdrop-filter: none;
+    }
+
+    .store-hero-dot {
+        width: 6px;
+        height: 6px;
+        background-color: var(--store-line);
+    }
+
+    .store-hero-dot[aria-current='true'] {
+        width: 20px;
+        height: 6px;
+        background-color: var(--color-accent);
+    }
+
+    .store-section-sub {
+        display: none;
+    }
+
+    .store-wrap {
+        gap: 20px;
+        padding-top: 16px;
+    }
+}
+
+/* Footer: a warm paper close. The shop's name is the masthead, its ways in sit
+   beneath, and a tinted band carries payment and the legal line. */
+.store-footer {
+    margin-top: clamp(64px, 9vw, 128px);
+    border-top: 1px solid var(--color-accent);
+    background-color: color-mix(in oklab, var(--color-accent) 9%, var(--color-paper));
+    color: var(--store-ink);
+}
+
+.store-footer-inner {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 40px 12px 0;
+}
+
+@media (min-width: 640px) {
+    .store-footer-inner {
+        padding-inline: 20px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .store-footer-inner {
+        padding: 48px 40px 0;
+    }
+}
+
+.store-footer-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+}
+
+@media (min-width: 560px) {
+    .store-footer-top {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 40px 24px;
+    }
+
+    .store-footer-masthead {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 1200px) {
+    .store-footer-top {
+        grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+        gap: 48px;
+        align-items: start;
+    }
+
+    .store-footer-masthead {
+        grid-column: auto;
+    }
+}
+
+.store-footer-masthead {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.store-footer-logo {
+    width: auto;
+    max-width: 220px;
+    height: 56px;
+    object-fit: contain;
+}
+
+.store-footer-name {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--store-ink);
+}
+
+.store-footer-desc {
+    max-width: 46ch;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--store-ink-soft);
+}
+
+.store-footer-heading {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--store-ink);
+}
+
+.store-footer-list {
+    display: flex;
+    margin-top: 14px;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.store-footer-link {
+    display: inline-block;
+    font-size: 14px;
+    color: var(--store-ink-soft);
+    transition: color 160ms ease, transform 160ms ease;
+}
+
+.store-footer-link:hover,
+.store-footer-link:focus-visible {
+    transform: translateX(3px);
+    color: var(--store-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 3px;
+}
+
+/* An inert row says "not yet" and must not pretend to be a link on hover. */
+.store-footer-link.store-inert:hover {
+    transform: none;
+    color: var(--color-ink-muted);
+    text-decoration: none;
+}
+
+.store-footer-base {
+    display: flex;
+    margin: clamp(24px, 3vw, 32px) -12px 0;
+    padding: 14px 12px;
+    flex-direction: column;
+    gap: 20px;
+    background-color: color-mix(in oklab, var(--color-accent) 14%, var(--color-paper));
+}
+
+@media (min-width: 640px) {
+    .store-footer-base {
+        margin-inline: -20px;
+        padding: 20px;
+    }
+}
+
+@media (min-width: 768px) {
+    .store-footer-base {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+@media (min-width: 1024px) {
+    .store-footer-base {
+        margin-inline: -40px;
+        padding: 20px 40px;
+    }
+}
+
+.store-footer-pay {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.store-footer-secure {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--store-ink-muted);
+}
+
+.store-footer-plate {
+    display: inline-flex;
+    padding: 6px 8px;
+    background-color: #ffffff;
+}
+
+.store-footer-plate img {
+    display: block;
+    width: auto;
+    max-width: 260px;
+    height: 22px;
+    object-fit: contain;
+}
+
+.store-footer-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+}
+
+@media (min-width: 768px) {
+    .store-footer-end {
+        margin-left: auto;
+        justify-content: flex-end;
+    }
+}
+
+.store-footer-toplink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--store-ink);
+    transition: color 160ms ease, gap 160ms ease;
+}
+
+.store-footer-toplink svg {
+    transform: rotate(-90deg);
+}
+
+.store-footer-toplink:hover,
+.store-footer-toplink:focus-visible {
+    gap: 10px;
+    color: var(--store-accent-ink);
+}
+
+/* Zoom sits above the sticky header and drawers, so the photo is never clipped. */
+.medium-zoom-overlay {
+    z-index: 60;
+}
+
+.medium-zoom-image--opened {
+    z-index: 61;
+}
+
+/* One corner language: every storefront surface is square unless it asks otherwise. */
+#main,
+.store-footer,
+.store-drawer-left {
+    border-radius: 0;
+}
+
+/* Soft exceptions: actions get a light radius, a card barely any, the slider a
+   touch more so the banner reads as one pane. */
+#main .store-button,
+#main form[role='search'],
+#main [data-cart-form='add'] button,
+#main [data-card-qty] {
+    border-radius: 6px;
+}
+
+#main .store-card {
+    border-radius: 4px;
+    background-color: #ffffff;
+}
+
+#main .store-hero {
+    border-radius: 14px;
+}
+
+@media (max-width: 767px) {
+    #main .store-hero {
+        border-radius: 8px;
+    }
+}
+
+/* The navbar keeps flat sides, only its lower corners soften. */
+.store-header {
+    border-radius: 0 0 10px 10px;
+}
+
+#main [data-card-qty] {
+    overflow: hidden;
+}
+
+#main [data-card-qty] button {
+    border-radius: 0;
+}
+
+/* Featured categories: a centred rail of white icon tiles with scroll arrows.
+   Scoped to #main so this section keeps its own rounding. */
+#main .store-cat-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+#main .store-cat-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--store-ink);
+}
+
+#main .store-cat-rail {
+    position: relative;
+}
+
+#main .store-cat-grid {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    padding: 4px 2px 6px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+}
+
+#main .store-cat-grid::-webkit-scrollbar {
+    display: none;
+}
+
+#main .store-cat-tile {
+    display: flex;
+    width: 132px;
+    flex: 0 0 132px;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    background-color: transparent;
+    scroll-snap-align: center;
+}
+
+#main .store-cat-tile:hover {
+    padding: 0;
+    background-color: transparent;
+}
+
+#main .store-cat-icon {
+    display: flex;
+    width: 132px;
+    height: 132px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 18px;
+    border-radius: 18px;
+    background-color: #ffffff;
+    transition: transform 200ms ease;
+}
+
+#main .store-cat-tile:hover .store-cat-icon {
+    transform: translateY(-3px);
+}
+
+#main .store-cat-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#main .store-cat-letter {
+    font-family: var(--font-display);
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--store-accent-ink);
+}
+
+#main .store-cat-name {
+    overflow: visible;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+    color: var(--store-ink);
+}
+
+#main .store-cat-arrow {
+    position: absolute;
+    top: 66px;
+    z-index: 3;
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.12);
+    transition: transform 160ms ease, background-color 160ms ease;
+}
+
+#main .store-cat-arrow-prev {
+    left: -12px;
+}
+
+#main .store-cat-arrow-next {
+    right: -12px;
+}
+
+#main .store-cat-arrow-prev svg {
+    transform: rotate(90deg);
+}
+
+#main .store-cat-arrow-next svg {
+    transform: rotate(-90deg);
+}
+
+#main .store-cat-arrow:hover {
+    background-color: var(--color-accent-hover);
+}
+
+#main .store-cat-arrow:disabled {
+    cursor: default;
+    opacity: 0.35;
+}
+
+#main [data-scroll='false'] .store-cat-arrow {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    #main .store-cat-grid {
+        gap: 12px;
+        margin-inline: -20px;
+        padding-inline: 20px;
+    }
+
+    #main .store-cat-tile {
+        width: 100px;
+        flex-basis: 100px;
+    }
+
+    #main .store-cat-icon {
+        width: 100px;
+        height: 100px;
+        padding: 12px;
+        border-radius: 14px;
+    }
+
+    #main .store-cat-arrow {
+        top: 50px;
+    }
+
+    #main .store-cat-arrow-prev {
+        left: -4px;
+    }
+
+    #main .store-cat-arrow-next {
+        right: -4px;
+    }
+}
+
+/* The category board sits on its own tinted field, so white tiles read. */
+#main .store-cat-section {
+    padding: 22px 20px;
+    background-color: color-mix(in oklab, var(--color-accent) 8%, var(--color-paper));
+}
+
+#main [data-scroll='false'] .store-cat-grid {
+    justify-content: center;
+}
+
+@media (max-width: 767px) {
+    #main .store-cat-section {
+        padding: 18px 14px;
+    }
+
+    #main .store-cat-grid {
+        margin-inline: 0;
+        padding-inline: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    #main .store-cat-arrow {
+        display: none;
+    }
+}
+
+/* Toasts: squared off, in the shop's type, one success colour. */
+#toast-container > div {
+    border-radius: 0;
+    font-family: var(--font-sans);
+    opacity: 1;
+    box-shadow: 0 16px 36px -24px rgb(0 0 0 / 0.5);
+}
+
+#toast-container > .toast-success {
+    background-color: #1b7f4b;
+}
+
+#toast-container .toast-message {
+    font-size: 13.5px;
+    line-height: 1.4;
+}
+
+/* Add to cart: the button holds a spinner until the request lands. */
+@keyframes store-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Dual-thumb price range: both inputs sit on one track, only the thumbs take pointers. */
+.range-input {
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    transform: translateY(-50%);
+    appearance: none;
+    background: transparent;
+    pointer-events: none;
+}
+
+.range-input::-webkit-slider-runnable-track {
+    height: 24px;
+    background: transparent;
+}
+
+.range-input::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    margin-top: 4px;
+    appearance: none;
+    border: 2px solid #ffffff;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    box-shadow: 0 1px 3px rgb(18 20 16 / 0.28);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.range-input::-moz-range-track {
+    height: 24px;
+    background: transparent;
+}
+
+.range-input::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ffffff;
+    border-radius: 999px;
+    background-color: var(--color-accent);
+    box-shadow: 0 1px 3px rgb(18 20 16 / 0.28);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+[data-cart-form='add'] button[aria-busy='true'],
+button[data-cart-submit][aria-busy='true'] {
+    position: relative;
+    color: transparent;
+    pointer-events: none;
+}
+
+[data-cart-form='add'] button[aria-busy='true']::after,
+button[data-cart-submit][aria-busy='true']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 16px;
+    height: 16px;
+    margin: auto;
+    border: 2px solid color-mix(in oklab, var(--color-ink) 22%, transparent);
+    border-top-color: var(--color-ink);
+    border-radius: 999px;
+    animation: store-spin 620ms linear infinite;
+}
+
+[data-busy-on-accent][aria-busy='true']::after {
+    border-color: rgb(255 255 255 / 0.4);
+    border-top-color: #ffffff;
+}
+
+/* Categories: Swiper on the page ground, no band behind it. */
+#main .store-cat-section {
+    padding: 0;
+    background-color: transparent;
+}
+
+#main .store-cat-rail {
+    position: relative;
+}
+
+#main .store-cat-rail .swiper-wrapper {
+    align-items: flex-start;
+}
+
+#main .store-cat-rail .swiper-slide {
+    width: auto;
+}
+
+#main .store-cat-icon {
+    border: 1px solid var(--store-line);
+}
+
+#main .store-cat-arrow-prev {
+    left: 2px;
+}
+
+#main .store-cat-arrow-next {
+    right: 2px;
+}
+
+#main .store-cat-arrow.swiper-button-disabled {
+    cursor: default;
+    opacity: 0.35;
+}
+
+#main .store-cat-arrow.swiper-button-lock {
+    display: none;
+}
+
+#main .store-cat-rail.swiper-not-enough-slides .store-cat-arrow {
+    display: none;
+}
+
+#main .store-cat-rail.swiper-not-enough-slides .swiper-wrapper {
+    justify-content: center;
+}
+
+/* Category tile: the picture fills the frame, no border, a light radius. */
+#main .store-cat-icon {
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background-color: var(--store-accent-soft);
+}
+
+#main .store-cat-icon img {
+    object-fit: cover;
+}
+
+/* Keep the rail inside its column: an unconstrained flex item grows to the
+   slides and then has nothing left to scroll. */
+#main .store-cat-section {
+    min-width: 0;
+}
+
+#main .store-cat-rail {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Mobile type: fields at 16px so iOS does not zoom on focus; one step down for
+   the display sizes that were set for desktop. */
+@media (max-width: 767px) {
+    input[type='search'],
+    input[type='text'],
+    input[type='email'],
+    input[type='tel'],
+    input[type='password'],
+    textarea,
+    select {
+        font-size: 16px;
+    }
+
+    .store-section-title {
+        font-size: 16.5px;
+    }
+
+    #main .store-cat-title {
+        font-size: 15px;
+    }
+
+    #main .store-cat-name {
+        font-size: 11.5px;
+    }
+
+    .store-footer-brandname {
+        font-size: 24px;
+    }
+
+    .store-footer-heading {
+        font-size: 14px;
+    }
+
+    .store-footer-link {
+        font-size: 13.5px;
+    }
+
+    .store-footer-legal {
+        font-size: 12px;
+    }
+}

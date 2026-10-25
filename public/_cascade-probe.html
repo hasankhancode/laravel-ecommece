@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Cascade probe</title>
+    <link rel="stylesheet" href="http://localhost:5173/resources/css/admin.css?direct" />
+    <script>
+        window.__calls = [];
+        window.fetch = async (url) => {
+            const href = String(url);
+            window.__calls.push(href);
+
+            let rows = [{ id: 1, name: 'Dhaka' }, { id: 49, name: 'Jhenidah' }];
+
+            if (href.includes('/zones/')) {
+                rows = [{ id: 37, name: 'Bonolota' }];
+            } else if (href.includes('/zones')) {
+                rows = [{ id: 465, name: 'Harinakundu' }, { id: 153, name: 'Jhenaidah sadar' }];
+            }
+
+            return { ok: true, json: async () => ({ data: rows }) };
+        };
+    </script>
+    <script type="module" src="http://localhost:5173/resources/js/admin.js"></script>
+</head>
+<body class="bg-canvas p-10">
+    <div class="mx-auto max-w-[24rem] space-y-5" data-courier-block data-cities-url="/admin/couriers/pathao/cities" data-zones-url="/admin/couriers/pathao/cities/__CITY__/zones" data-areas-url="/admin/couriers/pathao/zones/__ZONE__/areas">
+        <div class="space-y-1.5">
+            <span class="label-micro text-ink-muted">Status</span>
+            <select id="status"><option value="confirmed" selected>Confirmed</option></select>
+        </div>
+
+        <div class="space-y-1.5">
+            <span class="text-[13px] font-medium text-ink">Courier</span>
+            <select data-courier-select>
+                <option value="">Pick a courier</option>
+                <option value="1" data-driver="pathao" selected>Pathao</option>
+            </select>
+        </div>
+
+        <div data-pathao-fields class="space-y-5">
+            <div class="space-y-1.5">
+                <span class="text-[13px] font-medium text-ink">City</span>
+                <select data-city data-search="always" data-placeholder="Search a city"><option value="">Search a city</option></select>
+            </div>
+            <div class="space-y-1.5">
+                <span class="text-[13px] font-medium text-ink">Zone</span>
+                <select data-zone data-search="always" data-placeholder="Search a zone"><option value="">Search a zone</option></select>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

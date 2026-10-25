@@ -1,0 +1,26 @@
+# Caddy example. Caddy issues TLS and serves HTTP/3 automatically.
+# Adjust the domain, root and PHP socket.
+
+www.example.com {
+    redir https://example.com{uri} permanent
+}
+
+example.com {
+    root * /var/www/ecom/public
+
+    encode zstd gzip br
+
+    php_fastcgi unix//run/php/php8.3-fpm.sock
+    file_server
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -X-Powered-By
+    }
+
+    @immutable path *.css *.js *.webp *.avif *.png *.jpg *.jpeg *.svg *.woff *.woff2
+    header @immutable Cache-Control "public, max-age=31536000, immutable"
+}

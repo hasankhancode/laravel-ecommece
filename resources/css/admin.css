@@ -1,0 +1,541 @@
+@import 'tailwindcss' source(none);
+@import '../../node_modules/select2/dist/css/select2.css';
+
+/*
+ | Sources are listed, not auto-detected. Auto-detection also walks the compiled
+ | Blade cache in storage/framework/views, so the same source produced two different
+ | bundles depending on whether a page had been rendered yet.
+ */
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+@source '../../app/**/*.php';
+
+/*
+ | Admin console design tokens.
+ |
+ | This file is the single source of truth for the back office palette, type and
+ | geometry. Read DESIGN.md before adding a token or a component. The storefront
+ | keeps its own stylesheet in app.css; the two never share tokens.
+ */
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, 'Liberation Mono', monospace;
+
+    /* Ground */
+    --color-canvas: #f3f5f5;
+    --color-surface: #ffffff;
+    --color-ink: #101413;
+    --color-ink-soft: #3d4644;
+    --color-ink-muted: #646f6c;
+    --color-line: #dce1e0;
+    --color-line-strong: #8a9492;
+
+    /* Accent: the console has exactly one colour job */
+    --color-accent: #0e6b63;
+    --color-accent-hover: #0a544e;
+    --color-accent-soft: #e4f0ee;
+    --color-accent-deep: #0a3833;
+    --color-accent-ink: #a9d3ce;
+
+    /* Status */
+    --color-danger: #b3261e;
+    --color-danger-soft: #fdecea;
+    --color-success: #1b7f4b;
+    --color-warning: #8a5a00;
+
+    /* Geometry */
+    --radius-admin: 4px;
+
+    /* Elevation: the console has one shadow, for the auth card only */
+    --shadow-card: 0 1px 2px rgb(16 20 19 / 0.04), 0 12px 28px -18px rgb(16 20 19 / 0.28);
+}
+
+@layer base {
+    body {
+        @apply bg-canvas text-ink font-sans antialiased;
+    }
+
+    /* <details> drives the sidebar submenus and the profile menu. */
+    summary {
+        list-style: none;
+        cursor: pointer;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    /*
+     | Tailwind v4 leaves buttons on the browser default cursor. Anything the user
+     | can press says so.
+     */
+    button:not(:disabled),
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    input[type='submit']:not(:disabled),
+    label:has(> input[type='checkbox']),
+    label:has(> input[type='radio']) {
+        cursor: pointer;
+    }
+
+    ::selection {
+        background-color: var(--color-accent-soft);
+    }
+
+    /*
+     | The console's own scrollbars and caret. The browser defaults are the one surface
+     | nothing else in the system draws, so they are tinted from the palette like everything
+     | else: a hairline track, a muted thumb, and the accent in the caret.
+     */
+    * {
+        caret-color: var(--color-accent);
+        scrollbar-color: var(--color-line-strong) transparent;
+        scrollbar-width: thin;
+    }
+
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background-color: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border: 3px solid transparent;
+        border-radius: var(--radius-admin);
+        background-clip: content-box;
+        background-color: var(--color-line-strong);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--color-ink-muted);
+    }
+}
+
+@layer components {
+    /*
+     | The description editor (Trix). Trix ships its own stylesheet; we do not load it,
+     | so the surface is dressed from this system instead and nothing has to fight the
+     | cascade. The toolbar is our own markup, driven by Trix's data attributes.
+     */
+    trix-editor {
+        display: block;
+    }
+
+    trix-editor[data-trix-placeholder]:empty::before {
+        content: attr(data-trix-placeholder);
+        color: var(--color-ink-muted);
+    }
+
+    .trix-content > * + * {
+        margin-top: 0.75rem;
+    }
+
+    .trix-content h1 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+    }
+
+    .trix-content ul,
+    .trix-content ol {
+        padding-left: 1.25rem;
+        list-style: disc;
+    }
+
+    .trix-content ol {
+        list-style: decimal;
+    }
+
+    .trix-content li + li {
+        margin-top: 0.25rem;
+    }
+
+    .trix-content blockquote {
+        border-left: 1px solid var(--color-line-strong);
+        padding-left: 0.75rem;
+        font-style: italic;
+        color: var(--color-ink-muted);
+    }
+
+    .trix-content a {
+        color: var(--color-accent);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    .trix-content pre {
+        overflow-x: auto;
+        padding: 0.75rem;
+        border-radius: var(--radius-admin);
+        background-color: var(--color-canvas);
+        font-family: var(--font-mono);
+        font-size: 13px;
+    }
+
+    .trix-content code {
+        padding: 0.1em 0.3em;
+        border-radius: 3px;
+        background-color: var(--color-canvas);
+        font-family: var(--font-mono);
+        font-size: 0.875em;
+    }
+
+    /* Trix marks the buttons whose attribute is on at the caret. */
+    [data-trix-attribute].trix-active,
+    [data-trix-action].trix-active {
+        background-color: var(--color-accent-soft);
+        color: var(--color-accent-hover);
+    }
+
+    .trix-button-group {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    /*
+     | The sidebar is an off-canvas drawer below lg and a static column above it. The
+     | translate lives in that range only: above lg the rail carries no transform and no
+     | transition at all, so a full-height element is never promoted to a composited
+     | layer of its own — a promoted sidebar that fails to re-raster paints as a blank
+     | teal rectangle with its text missing.
+     */
+    @media (width < 64rem) {
+        [data-sidebar] {
+            transition: translate 200ms ease;
+        }
+
+        [data-sidebar][data-closed] {
+            translate: -100% 0;
+        }
+    }
+}
+
+/*
+ | The console's smallest voice: tracked mono, upper case, for labels, field
+ | hints, environment tags and table headers. Always pair with a text colour.
+ */
+@utility label-micro {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+/*
+ | The taka sign, set in the sans face. The system mono stack carries no glyph for it, so
+ | where the symbol sits inside a mono label — a table header, say — it would otherwise
+ | fall back to whichever font happens to have it and read as pasted in.
+ */
+@utility taka {
+    font-family: var(--font-sans);
+}
+
+/*
+ | Print documents: the invoice sheet and the label sheet.
+ |
+ | These are millimetres, not pixels — a print sheet is measured in the unit the printer
+ | uses, and a label scaled to fit is a label that comes out the wrong size. Each document
+ | states its own `@page` size inside the page itself, because `@page` cannot be scoped by a
+ | class. `break-after` sits on every second invoice and on every sticker but the last, so a
+ | sheet is never followed by a blank one.
+ */
+.print-body {
+    background: var(--color-surface);
+    color: var(--color-ink);
+}
+
+.print-toolbar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+}
+
+.print-toolbar-action,
+.print-toolbar-button {
+    display: inline-flex;
+    height: 2.25rem;
+    align-items: center;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-admin);
+    background: var(--color-surface);
+    padding: 0 0.9rem;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: none;
+}
+
+.print-toolbar-action:hover,
+.print-toolbar-button:hover {
+    border-color: var(--color-ink-muted);
+}
+
+.print-toolbar-action:focus-visible,
+.print-toolbar-button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.print-toolbar-button {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-surface);
+    cursor: pointer;
+}
+
+/* The invoice sheet: two invoices to an A4 page, each half the printable height. */
+.print-invoices {
+    padding-top: 3.5rem;
+}
+
+.invoice {
+    box-sizing: border-box;
+    height: 138mm;
+    overflow: hidden;
+    break-inside: avoid;
+    padding: 6mm 4mm;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    line-height: 1.35;
+    color: #000;
+}
+
+/* The cut between the two invoices on a sheet: the second of each pair, never the first
+   one of a fresh sheet. */
+.invoice:nth-child(2n) {
+    border-top: 1px dashed #9aa0a0;
+}
+
+.invoice:nth-child(2n):not(:last-child) {
+    break-after: page;
+}
+
+/* The label sheet: one 75 by 100mm sticker per page. */
+.print-stickers {
+    padding-top: 3.5rem;
+}
+
+.sticker {
+    box-sizing: border-box;
+    width: 75mm;
+    height: 100mm;
+    overflow: hidden;
+    break-inside: avoid;
+    padding: 3mm;
+    font-family: var(--font-sans);
+    font-size: 8px;
+    line-height: 1.25;
+    color: #000;
+}
+
+.sticker:not(:last-child) {
+    break-after: page;
+}
+
+@media print {
+    .print-body {
+        background: #fff;
+    }
+
+    .print-toolbar {
+        display: none;
+    }
+
+    .print-invoices,
+    .print-stickers {
+        padding-top: 0;
+    }
+}
+
+/*
+ | Select2, on the console's own sheet. The library's chrome is replaced rather than
+ | adjusted: the same 36px control as an input above `sm` and 44px below it, the same
+ | hairline, the same 4px corner, the same accent ring, and one menu that floats the
+ | width of the field it belongs to.
+ */
+
+.select2-container {
+    display: block;
+    width: 100% !important;
+}
+
+.select2-container--default .select2-selection--single {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-admin);
+    background-color: var(--color-surface);
+    transition: border-color 150ms, box-shadow 150ms;
+}
+
+@media (width >= 40rem) {
+    .select2-container--default .select2-selection--single {
+        height: 36px;
+    }
+}
+
+.select2-container--default .select2-selection--single:hover {
+    border-color: var(--color-ink-muted);
+}
+
+.select2-container--default.select2-container--focus .select2-selection--single,
+.select2-container--default.select2-container--open .select2-selection--single {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 20%, transparent);
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    padding: 0 2.25rem 0 0.625rem;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--color-ink);
+}
+
+.select2-container--default .select2-selection--single .select2-selection__placeholder {
+    color: var(--color-ink-muted);
+}
+
+/* The caret is the console's hairline chevron, not the library's filled triangle. */
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    top: 50%;
+    right: 0.5rem;
+    width: 1rem;
+    height: 1rem;
+    margin-top: -0.5rem;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow b {
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: -6px 0 0 0;
+    border: 0;
+    border-right: 1px solid var(--color-ink-muted);
+    border-bottom: 1px solid var(--color-ink-muted);
+    border-radius: 0;
+    background: none;
+    transform: rotate(45deg);
+    transition: transform 150ms;
+}
+
+.select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+    margin-top: -2px;
+    border-color: var(--color-ink);
+    transform: rotate(-135deg);
+}
+
+.select2-container--default .select2-selection--single[aria-disabled='true'],
+.select2-container--default.select2-container--disabled .select2-selection--single {
+    border-color: var(--color-line);
+    background-color: var(--color-canvas);
+}
+
+.select2-container--default.select2-container--disabled .select2-selection--single .select2-selection__rendered {
+    color: var(--color-ink-muted);
+}
+
+/* The menu */
+
+.select2-container--default .select2-dropdown {
+    margin-top: 4px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-admin);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.select2-container--default .select2-search--dropdown {
+    padding: 0.5rem;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    height: 32px;
+    padding: 0 0.5rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-admin);
+    background-color: var(--color-surface);
+    font-size: 13px;
+    color: var(--color-ink);
+    outline: none;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 20%, transparent);
+}
+
+.select2-container--default .select2-results > .select2-results__options {
+    max-height: 15rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+}
+
+.select2-container--default .select2-results__option {
+    padding: 0.4375rem 0.625rem;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--color-ink-soft);
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
+}
+
+.select2-container--default .select2-results__option[aria-selected='true'] {
+    font-weight: 600;
+    color: var(--color-accent-hover);
+}
+
+.select2-container--default .select2-results__option--group {
+    color: var(--color-ink-muted);
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+/* A multiple select grows the way an input does, and its tags carry the accent's quiet ground. */
+
+.select2-container--default .select2-selection--multiple {
+    min-height: 44px;
+    padding: 0.25rem 2.25rem 0.25rem 0.375rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-admin);
+    background-color: var(--color-surface);
+}
+
+@media (width >= 40rem) {
+    .select2-container--default .select2-selection--multiple {
+        min-height: 36px;
+    }
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+    margin: 0.125rem 0.25rem 0.125rem 0;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--color-accent-soft);
+    border-radius: var(--radius-admin);
+    background-color: var(--color-accent-soft);
+    font-size: 12px;
+    color: var(--color-accent-hover);
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+    margin-right: 0.25rem;
+    color: var(--color-accent-hover);
+}
