@@ -63,6 +63,7 @@ trait SerializesAdminData
             'total' => (float) $order->total,
             'paid' => (float) $order->paid,
             'due' => $due,
+            'printed' => (bool) $order->printed,
             'items_count' => $order->items->count(),
             'created_at' => $order->created_at?->toIso8601String(),
         ];

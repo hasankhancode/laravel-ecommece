@@ -6,7 +6,7 @@
 @php
     // Written once so every row wears the same control, and so the list can show the same
     // actions on a phone as it does on a wide screen without keeping two copies of them.
-    $iconButton = 'inline-flex size-10 items-center justify-center rounded-admin text-ink-soft transition-colors hover:bg-accent-soft hover:text-accent-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none lg:size-8';
+    $iconButton = 'inline-flex size-11 items-center justify-center rounded-admin text-ink-soft transition-colors hover:bg-accent-soft hover:text-accent-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none lg:size-8';
     $menuItem = 'flex items-center gap-2.5 rounded-admin px-2.5 py-2 text-[13px] font-medium text-ink-soft transition-colors hover:bg-canvas hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none';
 
     // The note the customer left, and the newest line of the staff's own record. Either may
@@ -15,8 +15,8 @@
     $listComment = $order->latestComment();
 @endphp
 
-<div data-order-actions class="flex flex-col items-end gap-2">
-    <div class="flex items-center justify-end gap-0.5">
+<div data-order-actions class="flex w-full flex-col items-stretch gap-2 border-t border-line pt-2.5 lg:w-auto lg:items-end lg:border-0 lg:pt-0">
+    <div class="flex items-center justify-start gap-1 lg:justify-end lg:gap-0.5">
         <a
             href="{{ route('admin.orders.edit', $order) }}"
             title="{{ __('Edit') }}"
@@ -119,7 +119,7 @@
     @if ($listNote !== null || $listComment !== null)
         {{-- Held to the width of the row of icons above it, so a long line cannot stretch
              the column and push the list sideways. --}}
-        <div class="w-[8.5rem] space-y-1 border-t border-line pt-1.5 text-right">
+        <div class="w-full space-y-1 border-t border-line pt-1.5 text-left lg:w-[8.5rem] lg:text-right">
             @if ($listNote !== null)
                 <span class="line-clamp-2 text-[12px] leading-snug text-ink-soft" title="{{ $listNote }}">{{ $listNote }}</span>
             @endif

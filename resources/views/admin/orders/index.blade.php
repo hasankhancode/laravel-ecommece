@@ -19,7 +19,7 @@
         @endphp
 
         {{-- The work in each state, and the count is the reason to look. --}}
-        <nav class="flex flex-wrap items-center gap-2" aria-label="{{ __('Filter by status') }}">
+        <nav class="flex flex-nowrap gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden" aria-label="{{ __('Filter by status') }}">
             @foreach ($tabs as $tab)
                 @php
                     $active = $filters['status'] === $tab['status'];
@@ -31,7 +31,7 @@
                 <a
                     href="{{ $href }}"
                     @if ($active) aria-current="page" @endif
-                    class="inline-flex items-center gap-2 rounded-admin border px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none {{ $active ? 'border-accent bg-accent-soft text-accent-hover' : 'border-line text-ink-soft hover:border-ink-muted hover:text-ink' }}"
+                    class="inline-flex shrink-0 items-center gap-2 rounded-admin border px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none {{ $active ? 'border-accent bg-accent-soft text-accent-hover' : 'border-line text-ink-soft hover:border-ink-muted hover:text-ink' }}"
                 >
                     {{ $tab['label'] }}
 
@@ -41,13 +41,43 @@
         </nav>
 
         {{-- The list is a GET form, so the query lives in the URL and a filtered list can be
-             sent to someone else whole. --}}
-        <form id="orders-filter" method="GET" action="{{ route('admin.orders.index') }}" class="relative flex flex-wrap items-end gap-3 rounded-admin border border-line bg-surface p-4">
+             sent to someone else whole. On a phone the form folds away so the orders start
+             near the top; an active filter opens it again. --}}
+        <details
+            data-orders-filters
+            open
+            class="group rounded-admin border border-line bg-surface lg:border-0 lg:bg-transparent"
+        >
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden lg:hidden">
+                <span class="flex items-center gap-2 text-[13px] font-semibold text-ink">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="size-4 text-ink-muted">
+                        <path d="M3 5h14M5.5 10h9M8 15h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    {{ __('Filters') }}
+                </span>
+
+                <span class="flex items-center gap-2">
+                    @if ($query !== [])
+                        <span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-hover">{{ count($query) }} {{ __('active') }}</span>
+                    @endif
+
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="size-4 text-ink-muted transition-transform group-open:rotate-180">
+                        <path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+            </summary>
+
+            <form
+                id="orders-filter"
+                method="GET"
+                action="{{ route('admin.orders.index') }}"
+                class="relative grid grid-cols-2 items-end gap-3 border-t border-line p-4 lg:flex lg:flex-wrap lg:rounded-admin lg:border lg:bg-surface lg:p-4"
+            >
             @if ($filters['status'] !== null)
                 <input type="hidden" name="status" value="{{ $filters['status'] }}" />
             @endif
 
-            <x-admin.field :label="__('Customer or phone')" name="filter-search" class="w-full min-w-0 sm:w-auto sm:min-w-[16rem] sm:flex-1">
+            <x-admin.field :label="__('Customer or phone')" name="filter-search" class="col-span-2 w-full min-w-0 lg:w-auto lg:min-w-[16rem] lg:flex-1">
                 <x-admin.input
                     id="filter-search"
                     name="search"
@@ -58,15 +88,15 @@
                 />
             </x-admin.field>
 
-            <div class="w-full space-y-1.5 pb-1.5 sm:w-auto">
+            <div class="col-span-2 w-full space-y-1.5 pb-1.5 lg:w-auto">
                 <div class="flex items-baseline justify-between gap-3">
                     <span class="text-[13px] font-medium text-ink">{{ __('Placed between') }}</span>
                 </div>
 
-                <x-admin.range-picker :from="$filters['from']" :to="$filters['to']" class="w-full sm:w-56" />
+                <x-admin.range-picker :from="$filters['from']" :to="$filters['to']" class="w-full lg:w-56" />
             </div>
 
-            <x-admin.field :label="__('Order')" name="filter-sort" class="w-full sm:w-44">
+            <x-admin.field :label="__('Order')" name="filter-sort" class="col-span-1 w-full lg:w-44">
                 <x-admin.select id="filter-sort" name="sort" size="sm">
                     <option value="newest" @selected($filters['sort'] === 'desc')>{{ __('Newest first') }}</option>
                     <option value="oldest" @selected($filters['sort'] === 'asc')>{{ __('Oldest first') }}</option>
@@ -75,7 +105,7 @@
 
             {{-- How much of the list a page is. It rides in the URL with the rest of the
                  filters, so the page links carry it and a narrowed list can be passed on whole. --}}
-            <x-admin.field :label="__('Show')" name="filter-per-page" class="w-full sm:w-32">
+            <x-admin.field :label="__('Show')" name="filter-per-page" class="col-span-1 w-full lg:w-32">
                 <x-admin.select id="filter-per-page" name="per_page" size="sm">
                     @foreach ($perPageOptions as $size)
                         <option value="{{ $size }}" @selected($filters['per_page'] === $size)>{{ __(':count / page', ['count' => $size]) }}</option>
@@ -89,20 +119,21 @@
              | that keeps them aligned with the labelled fields above only exists where the
              | fields are still on one line.
             --}}
-            <div class="w-full space-y-1.5 pb-1.5 sm:w-auto">
-                <div class="hidden items-baseline justify-between gap-3 sm:flex">
+            <div class="col-span-2 w-full space-y-1.5 pb-1.5 lg:w-auto">
+                <div class="hidden items-baseline justify-between gap-3 lg:flex">
                     <span class="text-[13px] font-medium text-ink">&nbsp;</span>
                 </div>
 
-                <div class="flex h-11 items-center gap-2 sm:h-9">
-                    <x-admin.button type="submit" variant="secondary" size="sm" class="h-11 flex-1 sm:h-8 sm:flex-none">{{ __('Filter') }}</x-admin.button>
+                <div class="flex h-11 items-center gap-2 lg:h-9">
+                    <x-admin.button type="submit" variant="secondary" size="sm" class="h-11 flex-1 lg:h-8 lg:flex-none">{{ __('Filter') }}</x-admin.button>
 
                     @if ($query !== [])
-                        <x-admin.button :href="route('admin.orders.index')" variant="quiet" size="sm" class="h-11 flex-1 sm:h-8 sm:flex-none">{{ __('Clear') }}</x-admin.button>
+                        <x-admin.button :href="route('admin.orders.index')" variant="quiet" size="sm" class="h-11 flex-1 lg:h-8 lg:flex-none">{{ __('Clear') }}</x-admin.button>
                     @endif
                 </div>
             </div>
-        </form>
+            </form>
+        </details>
 
         @if ($orders->isEmpty())
             <x-admin.empty-state :title="$query === [] ? __('No orders yet.') : __('No orders match these filters.')">
@@ -388,7 +419,7 @@
                             $due = (float) $order->total - (float) $order->paid;
                         @endphp
 
-                        <li @class(['space-y-3 p-4', 'bg-danger-soft/40' => $order->shipment?->needsAction()])>
+                        <li @class(['space-y-3 p-3 sm:p-4', 'bg-danger-soft/40' => $order->shipment?->needsAction()])>
                             {{-- The same facts the table row carries: the parcel that did not
                                  land, and the one that did. --}}
                             @if ($order->shipment?->needsAction())
@@ -488,7 +519,7 @@
                                         {{ $order->phone }}
                                     </a>
 
-                                    <span class="mt-1 block text-[12px] leading-relaxed text-ink-muted">{{ $order->address }}</span>
+                                    <span class="mt-1 line-clamp-2 block text-[12px] leading-relaxed text-ink-muted">{{ $order->address }}</span>
                                 </span>
                             </div>
 
@@ -586,5 +617,33 @@
                 {{ $orders->links('admin.pagination') }}
             </div>
         @endif
+
+        <script>
+            (() => {
+                const panel = document.querySelector('[data-orders-filters]');
+
+                if (!panel) {
+                    return;
+                }
+
+                const hasQuery = new URLSearchParams(window.location.search).toString() !== '';
+                const desktop = window.matchMedia('(min-width: 1024px)');
+
+                const sync = () => {
+                    if (desktop.matches) {
+                        panel.open = true;
+
+                        return;
+                    }
+
+                    if (!hasQuery) {
+                        panel.open = false;
+                    }
+                };
+
+                sync();
+                desktop.addEventListener('change', sync);
+            })();
+        </script>
     </div>
 </x-layouts.admin>
