@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\PathaoLocationController;
 use App\Http\Controllers\Api\V1\Admin\AuthController;
 use App\Http\Controllers\Api\V1\Admin\CategoryController;
 use App\Http\Controllers\Api\V1\Admin\CouponController;
@@ -67,6 +68,10 @@ Route::prefix('v1/admin')->name('api.v1.admin.')->group(function (): void {
         Route::patch('sliders/{slider}/details', [SliderController::class, 'updateDetails'])->middleware('admin.permission:sliders.update');
         Route::patch('sliders/{slider}/toggle', [SliderController::class, 'toggle'])->middleware('admin.permission:sliders.update');
         Route::delete('sliders/{slider}', [SliderController::class, 'destroy'])->middleware('admin.permission:sliders.delete');
+
+        Route::get('couriers/pathao/cities', [PathaoLocationController::class, 'cities'])->middleware('admin.permission:orders.view');
+        Route::get('couriers/pathao/cities/{city}/zones', [PathaoLocationController::class, 'zones'])->middleware('admin.permission:orders.view')->whereNumber('city');
+        Route::get('couriers/pathao/zones/{zone}/areas', [PathaoLocationController::class, 'areas'])->middleware('admin.permission:orders.view')->whereNumber('zone');
 
         Route::get('couriers', [CourierController::class, 'index'])->middleware('admin.permission:couriers.view');
         Route::post('couriers', [CourierController::class, 'store'])->middleware('admin.permission:couriers.create');

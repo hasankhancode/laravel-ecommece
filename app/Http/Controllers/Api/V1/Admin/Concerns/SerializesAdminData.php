@@ -92,8 +92,12 @@ trait SerializesAdminData
         if ($order->relationLoaded('shipment') && $order->shipment !== null) {
             $data['shipment'] = [
                 'state' => $order->shipment->state,
+                'courier_id' => $order->shipment->courier_id,
                 'tracking_id' => $order->shipment->tracking_id,
                 'courier' => $order->shipment->courier?->name,
+                'city_id' => $order->shipment->city_id,
+                'zone_id' => $order->shipment->zone_id,
+                'area_id' => $order->shipment->area_id,
                 'booked_at' => $order->shipment->created_at?->toIso8601String(),
             ];
         }
