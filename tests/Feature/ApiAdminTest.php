@@ -154,4 +154,22 @@ class ApiAdminTest extends TestCase
             ->assertOk()
             ->assertJsonStructure(['data']);
     }
+
+    public function test_a_product_description_from_the_app_is_cleaned(): void
+    {
+        Sanctum::actingAs($this->admin());
+
+        $this->postJson('/api/v1/admin/products', [
+            'name' => 'Rich Cup',
+            'original_price' => 500,
+            'description' => '<p>Hello <strong>world</strong><script>alert(1)</script></p>',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Rich Cup');
+
+        $this->assertDatabaseHas('products', [
+            'name' => 'Rich Cup',
+            'description' => '<p>Hello <strong>world</strong></p>',
+        ]);
+    }
 }

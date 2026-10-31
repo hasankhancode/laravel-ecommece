@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Admin\Concerns\StoresImages;
 use App\Http\Controllers\Api\V1\Admin\Concerns\SerializesAdminData;
+use App\Http\Requests\Admin\Concerns\CleansEditorHtml;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
@@ -19,6 +20,7 @@ use Illuminate\Validation\ValidationException;
 
 class ProductController extends ApiController
 {
+    use CleansEditorHtml;
     use SerializesAdminData;
     use StoresImages;
 
@@ -175,7 +177,7 @@ class ProductController extends ApiController
      */
     private function validated(Request $request, ?Product $product = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'name' => [$product === null ? 'required' : 'sometimes', 'string', 'max:255'],
             'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
             'slug' => ['sometimes', 'nullable', 'string', 'max:255', Rule::unique('products', 'slug')->ignore($product?->getKey())],
@@ -190,6 +192,12 @@ class ProductController extends ApiController
             'free_delivery' => ['sometimes', 'boolean'],
             'published' => ['sometimes', 'boolean'],
         ]);
+
+        if (array_key_exists('description', $data)) {
+            $data['description'] = $this->cleanEditorHtml($data['description']);
+        }
+
+        return $data;
     }
 
     private function storePhoto(Product $product, mixed $file): void
