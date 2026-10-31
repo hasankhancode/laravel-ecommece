@@ -17,14 +17,14 @@
             <span class="text-ink">{{ __('Track order') }}</span>
         </nav>
 
-        <h1 class="display mt-2 text-[26px] leading-tight sm:text-[30px]">{{ __('Track your order') }}</h1>
+        <h1 class="mt-2 text-[26px] leading-tight sm:text-[30px]">{{ __('Track your order') }}</h1>
         <p class="mt-1 max-w-[48ch] text-[13px] leading-relaxed text-ink-muted">
             {{ __('Enter the invoice number from your order and the phone you used at checkout.') }}
         </p>
 
         <div class="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-6">
-            <aside class="rounded-md border border-line bg-[var(--store-cream)] p-5 sm:p-6 lg:p-7" aria-labelledby="tracking-help">
-                <h2 id="tracking-help" class="display text-[22px] leading-tight text-[var(--store-ink)] sm:text-[24px]">
+            <aside class="border border-line bg-[var(--store-cream)] p-5 sm:p-6 lg:p-7" aria-labelledby="tracking-help">
+                <h2 id="tracking-help" class="text-[22px] leading-tight text-[var(--store-ink)] sm:text-[24px]">
                     {{ __('What you need') }}
                 </h2>
 
@@ -49,10 +49,10 @@
                 </p>
             </aside>
 
-            <form method="POST" action="{{ route('frontend.track-order.lookup') }}" class="rounded-md border border-line bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-6 lg:p-8">
+            <form method="POST" action="{{ route('frontend.track-order.lookup') }}" class="border border-line bg-white p-5 sm:p-6 lg:p-8">
                 @csrf
 
-                <h2 class="display text-[22px] leading-tight text-[var(--store-ink)] sm:text-[24px]">
+                <h2 class="text-[22px] leading-tight text-[var(--store-ink)] sm:text-[24px]">
                     {{ __('Look up your order') }}
                 </h2>
 
@@ -69,7 +69,7 @@
                             autocomplete="off"
                             placeholder="#000012"
                             @if ($error ?? false) aria-invalid="true" aria-describedby="tracking-error" @endif
-                            class="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @if ($error ?? false) border-[#b42318] @endif"
+                            class="mt-1.5 h-11 w-full border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @if ($error ?? false) border-[#b42318] @endif"
                         >
                     </div>
 
@@ -86,13 +86,13 @@
                             autocomplete="tel"
                             placeholder="01XXXXXXXXX"
                             @if ($error ?? false) aria-invalid="true" aria-describedby="tracking-error" @endif
-                            class="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @if ($error ?? false) border-[#b42318] @endif"
+                            class="mt-1.5 h-11 w-full border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @if ($error ?? false) border-[#b42318] @endif"
                         >
                     </div>
                 </div>
 
                 @if ($error ?? false)
-                    <p id="tracking-error" class="mt-4 rounded-md border border-[#b42318]/30 bg-[#b42318]/5 px-3 py-2 text-[12.5px] leading-relaxed text-[#b42318]" role="alert">
+                    <p id="tracking-error" class="mt-4 border border-[#b42318]/30 bg-[#b42318]/5 px-3 py-2 text-[12.5px] leading-relaxed text-[#b42318]" role="alert">
                         {{ $error }}
                     </p>
                 @endif
@@ -100,7 +100,7 @@
                 <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
                     <button
                         type="submit"
-                        class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-accent bg-accent px-5 text-[13.5px] font-semibold text-white shadow-sm transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-auto"
+                        class="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-accent bg-accent px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-auto"
                     >
                         <x-frontend.icon name="route" :size="17" />
                         {{ __('Track order') }}
@@ -114,17 +114,17 @@
         </div>
 
         @if ($order !== null)
-            <div class="mt-5 rounded-md border border-line bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-6">
+            <div class="mt-5 border border-line bg-white p-5 sm:p-6">
                 <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
                     <div>
-                        <p class="text-[11.5px] uppercase tracking-[0.08em] text-ink-muted">{{ __('Invoice') }}</p>
+                        <p class="text-[11.5px] text-ink-muted">{{ __('Invoice') }}</p>
                         <p class="mt-1 font-mono text-[17px] font-semibold text-ink">#{{ $invoiceNumber }}</p>
                         <p class="mt-0.5 text-[12px] text-ink-muted">
                             {{ __('Placed :date', ['date' => $order->created_at?->format('d M Y, h:i A')]) }}
                         </p>
                     </div>
 
-                    <span class="rounded-full bg-accent-soft px-3 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-accent">
+                    <span class="rounded-full bg-accent-soft px-3 py-1.5 text-[11.5px] font-semibold text-accent">
                         {{ \Illuminate\Support\Str::headline((string) $currentStatus) }}
                     </span>
                 </div>
@@ -202,8 +202,8 @@
                 </section>
 
                 @if ($order->shipment !== null)
-                    <section class="mt-4 rounded-md border border-line bg-paper p-4" aria-labelledby="tracking-courier">
-                        <h2 id="tracking-courier" class="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{{ __('Courier') }}</h2>
+                    <section class="mt-4 border border-line bg-paper p-4" aria-labelledby="tracking-courier">
+                        <h2 id="tracking-courier" class="text-[13px] font-semibold text-ink">{{ __('Courier') }}</h2>
                         <div class="mt-1.5 flex flex-wrap items-baseline justify-between gap-2">
                             <p class="text-[13.5px] font-semibold text-ink">{{ $order->shipment->courier?->name ?? __('Courier') }}</p>
                             <p class="text-[12px] text-ink-muted">{{ \Illuminate\Support\Str::headline((string) $order->shipment->state) }}</p>

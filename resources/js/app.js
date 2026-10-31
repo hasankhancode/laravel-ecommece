@@ -593,7 +593,7 @@ document.querySelectorAll('[data-cat-swiper]').forEach((rail) => {
             nextEl: rail.querySelector('[data-cat-next]'),
         },
         breakpoints: {
-            768: { spaceBetween: 16 },
+            768: { spaceBetween: 12 },
         },
     });
 });
@@ -925,7 +925,10 @@ if (checkoutForm) {
                     Accept: 'application/json',
                     'X-CSRF-TOKEN': csrf,
                 },
-                body: JSON.stringify({ quantity }),
+                body: JSON.stringify({
+                    quantity,
+                    variant_id: line.dataset.variantId || null,
+                }),
                 credentials: 'same-origin',
             });
 

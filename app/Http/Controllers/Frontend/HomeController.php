@@ -51,12 +51,7 @@ class HomeController extends Controller
                     ->orderBy('id')
                     ->limit(8)
                     ->get(),
-                'categories' => Category::query()
-                    ->where('status', Category::STATUS_ACTIVE)
-                    ->whereNull('parent_id')
-                    ->orderBy('name')
-                    ->limit(8)
-                    ->get(),
+                'categories' => $this->featuredCategories(),
                 'products' => $products,
                 'sections' => $sections,
             ];
@@ -87,6 +82,55 @@ class HomeController extends Controller
             'has_more' => $sections->hasMorePages(),
             'next_page' => $sections->hasMorePages() ? $sections->currentPage() + 1 : null,
         ]);
+    }
+
+    /**
+     * The featured category rail: active departments with the most published stock
+     * in their whole branch come first, so the rail leads with the fullest shelves.
+     *
+     * @return EloquentCollection<int, Category>
+     */
+    private function featuredCategories(): EloquentCollection
+    {
+        $categories = Category::query()
+            ->where('status', Category::STATUS_ACTIVE)
+            ->whereNull('parent_id')
+            ->orderBy('name')
+            ->get();
+
+        if ($categories->isEmpty()) {
+            return $categories;
+        }
+
+        $counts = Product::query()
+            ->where('published', true)
+            ->whereNotNull('category_id')
+            ->selectRaw('category_id, count(*) as aggregate')
+            ->groupBy('category_id')
+            ->pluck('aggregate', 'category_id');
+
+        $parents = Category::query()->pluck('parent_id', 'id');
+        $totals = [];
+
+        // One pass over the catalogue rolls every product's count up its branch.
+        foreach ($counts as $categoryId => $count) {
+            $node = (int) $categoryId;
+
+            while ($node !== 0) {
+                $totals[$node] = ($totals[$node] ?? 0) + (int) $count;
+                $parent = $parents[$node] ?? null;
+                $node = $parent === null ? 0 : (int) $parent;
+            }
+        }
+
+        return $categories
+            ->sort(function (Category $left, Category $right) use ($totals): int {
+                $leftCount = $totals[$left->getKey()] ?? 0;
+                $rightCount = $totals[$right->getKey()] ?? 0;
+
+                return $rightCount <=> $leftCount ?: strcmp($left->name, $right->name);
+            })
+            ->values();
     }
 
     /**

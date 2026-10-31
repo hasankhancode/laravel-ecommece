@@ -2,11 +2,16 @@
 
 @php
     $currentCategory = (string) request()->query('category', '');
+
+    if ($currentCategory === '' && ($routeCategory = request()->route('category')) !== null) {
+        $currentCategory = is_object($routeCategory) ? (string) $routeCategory->slug : (string) $routeCategory;
+    }
+
     $isCurrent = fn ($slug): bool => $currentCategory !== '' && $currentCategory === $slug;
     $isCatalog = request()->routeIs('frontend.search') && $currentCategory === '';
     $link = 'store-cat-link';
-    $panelCurrent = 'bg-accent-soft text-ink';
-    $panelLink = 'block rounded px-2.5 py-2 text-[13.5px] text-ink-soft transition-colors hover:bg-accent-soft hover:text-ink';
+    $panelCurrent = 'font-semibold text-ink';
+    $panelLink = 'block px-3 py-2.5 text-[13px] text-ink-soft transition-colors hover:bg-paper hover:text-ink';
 @endphp
 
 <div class="store-cat-band">
@@ -76,5 +81,10 @@
                 <a href="{{ route('frontend.search') }}" class="{{ $link }}">{{ __('The catalog') }}</a>
             @endforelse
         </nav>
+
+        <p class="store-cat-trust">
+            <x-frontend.icon name="shield" :size="15" class="text-accent" />
+            {{ __('Cash on delivery') }}
+        </p>
     </div>
 </div>

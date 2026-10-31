@@ -98,4 +98,26 @@ class FrontendProductVariantTest extends TestCase
             ->assertSee('Choose options')
             ->assertSee(route('frontend.product', $product), false);
     }
+
+    public function test_a_quantity_change_keeps_the_chosen_variant_line(): void
+    {
+        $product = Product::factory()->create(['name' => 'Linen Shirt', 'original_price' => 1000]);
+        $variant = ProductVariant::factory()->priced(1200)->create([
+            'product_id' => $product->id,
+            'name' => 'Blue / M',
+            'option_values' => ['Colour' => 'Blue', 'Size' => 'M'],
+        ]);
+
+        app(Cart::class)->add($product, 1, $variant);
+
+        $this->patchJson(route('frontend.cart.update', $product), [
+            'variant_id' => $variant->id,
+            'quantity' => 3,
+        ])->assertOk();
+
+        $line = app(Cart::class)->lines()->first();
+
+        $this->assertSame($variant->id, $line['variant']->id);
+        $this->assertSame(3, $line['quantity']);
+    }
 }

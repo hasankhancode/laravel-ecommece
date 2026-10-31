@@ -120,11 +120,12 @@ class FrontendCartTest extends TestCase
 
         $this->post(route('frontend.cart.store'), ['product_id' => $product->id]);
 
-        $this->getJson(route('frontend.cart.panel'))
+        $response = $this->getJson(route('frontend.cart.panel'))
             ->assertOk()
             ->assertJsonPath('count', 1)
-            ->assertJsonPath('subtotal', (float) $product->price)
             ->assertJsonStructure(['html', 'count', 'subtotal']);
+
+        $this->assertSame((float) $product->price, (float) $response->json('subtotal'));
     }
 
     public function test_a_product_withdrawn_from_the_catalog_falls_out_of_the_bag(): void

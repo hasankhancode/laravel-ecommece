@@ -20,7 +20,7 @@
 <x-layouts.frontend :title="$title">
     <section class="mx-auto w-full max-w-[1440px] px-3 pt-4 pb-8 sm:px-5 lg:px-10 lg:pt-6">
         <div class="flex flex-wrap items-end justify-between gap-2">
-            <h1 class="display text-[24px] leading-tight sm:text-[27px] lg:text-[30px]">
+            <h1 class="text-[24px] font-semibold leading-tight tracking-[-0.01em] sm:text-[27px] lg:text-[30px]">
                 @if ($query !== '' && $category === null)
                     <span class="text-ink-muted">{{ __('Results for') }}</span>
                     <span class="text-accent">“{{ $query }}”</span>
@@ -61,13 +61,13 @@
         </form>
 
         <div class="mt-4">
-            <div class="flex flex-wrap items-center gap-2 rounded-md border border-line bg-white p-2.5 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:gap-3 sm:p-3">
+            <div class="flex flex-wrap items-center gap-2 border border-line bg-white p-2.5 sm:gap-3 sm:p-3">
                 <button
                     type="button"
                     data-filter-open
                     aria-controls="filter-panel"
                     aria-expanded="false"
-                    class="order-1 inline-flex h-10 items-center gap-2 rounded-md border border-accent bg-white px-3 text-[12.5px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white md:hidden"
+                    class="order-1 inline-flex h-10 items-center gap-2 border border-accent bg-white px-3 text-[12.5px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white md:hidden"
                 >
                     <x-frontend.icon name="bars-staggered" :size="16" />
                     {{ __('Filters') }}
@@ -85,7 +85,7 @@
                         form="catalog-filters"
                         data-autosubmit
                         aria-label="{{ __('Sort by') }}"
-                        class="h-10 w-[120px] rounded-md border border-line bg-white pl-2.5 pr-7 text-[12px] font-medium text-ink outline-none transition-colors focus:border-accent sm:w-[150px] sm:px-3 sm:text-[12.5px]"
+                        class="h-10 w-[120px] border border-line bg-white pl-2.5 pr-7 text-[12px] font-medium text-ink outline-none transition-colors focus:border-accent sm:w-[150px] sm:px-3 sm:text-[12.5px]"
                     >
                         @foreach ($sorts as $value => $label)
                             <option value="{{ $value }}" @selected($sort === $value)>{{ __($label) }}</option>
@@ -124,10 +124,9 @@
 
                     <div class="flex flex-col gap-3">
                         @if ($filterCategories->isNotEmpty())
-                            <section class="rounded-md border border-line bg-white p-4 shadow-[0_1px_3px_rgba(16,24,40,0.06)]" aria-labelledby="filter-category">
-                                <h2 id="filter-category" class="relative w-fit pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink">
+                            <section class="border border-line bg-white p-4" aria-labelledby="filter-category">
+                                <h2 id="filter-category" class="text-[13px] font-semibold text-ink">
                                     {{ __('Filter by category') }}
-                                    <span class="absolute bottom-0 left-0 h-0.5 w-8 bg-accent"></span>
                                 </h2>
 
                                 <ul class="mt-3 flex flex-col gap-2.5">
@@ -193,10 +192,9 @@
                             </section>
                         @endif
 
-                        <section class="rounded-md border border-line bg-white p-4 shadow-[0_1px_3px_rgba(16,24,40,0.06)]" aria-labelledby="filter-price">
-                            <h2 id="filter-price" class="relative w-fit pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink">
+                        <section class="border border-line bg-white p-4" aria-labelledby="filter-price">
+                            <h2 id="filter-price" class="text-[13px] font-semibold text-ink">
                                 {{ __('Price range') }}
-                                <span class="absolute bottom-0 left-0 h-0.5 w-8 bg-accent"></span>
                             </h2>
 
                             <div
@@ -243,13 +241,13 @@
                                 <button
                                     type="submit"
                                     form="catalog-filters"
-                                    class="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-accent bg-accent px-3 text-[12px] font-semibold text-white transition-colors hover:bg-accent-hover"
+                                    class="inline-flex h-9 flex-1 items-center justify-center border border-accent bg-accent px-3 text-[12px] font-semibold text-white transition-colors hover:bg-accent-hover"
                                 >{{ __('Apply') }}</button>
 
                                 @if ($hasFilters)
                                     <a
                                         href="{{ $resetUrl }}"
-                                        class="inline-flex h-9 items-center justify-center rounded-md border border-line px-3 text-[12px] font-medium text-ink-soft transition-colors hover:border-accent hover:text-accent"
+                                        class="inline-flex h-9 items-center justify-center border border-line px-3 text-[12px] font-medium text-ink-soft transition-colors hover:border-accent hover:text-accent"
                                     >{{ __('Clear') }}</a>
                                 @endif
                             </div>
@@ -260,7 +258,7 @@
                 <div class="min-w-0">
                     @if ($products->isEmpty())
                         <div class="py-14">
-                            <p class="display text-[20px] leading-tight sm:text-[22px]">
+                            <p class="text-[20px] font-semibold leading-tight sm:text-[22px]">
                                 {{ $query === '' && $category === null ? __('The catalog is being prepared.') : __('Nothing here yet.') }}
                             </p>
                             <p class="mt-2 max-w-[42ch] text-[13.5px] leading-relaxed text-ink-muted">
@@ -269,7 +267,7 @@
                             @if ($hasFilters)
                                 <a
                                     href="{{ $resetUrl }}"
-                                    class="mt-4 inline-flex h-10 items-center rounded-md border border-accent px-4 text-[13px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
+                                    class="mt-4 inline-flex h-10 items-center border border-accent px-4 text-[13px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
                                 >{{ __('Clear filters') }}</a>
                             @endif
                         </div>

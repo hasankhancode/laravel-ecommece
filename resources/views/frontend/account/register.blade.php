@@ -1,7 +1,7 @@
 <x-layouts.frontend :title="__('Create an account')">
     <section class="mx-auto w-full max-w-[440px] px-3 pt-8 pb-12 sm:px-5 lg:pt-12">
-        <div class="rounded-md border border-line bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-8">
-            <h1 class="display text-[25px] leading-tight">{{ __('Create an account') }}</h1>
+        <div class="border border-line bg-white p-6 sm:p-8">
+            <h1 class="text-[26px] font-semibold leading-tight tracking-[-0.01em]">{{ __('Create an account') }}</h1>
             <p class="mt-1.5 text-[13px] leading-relaxed text-ink-muted">
                 {{ __('Use the same phone you order with, and your past orders will be here.') }}
             </p>
@@ -20,7 +20,7 @@
                         maxlength="255"
                         autocomplete="name"
                         placeholder="{{ __('e.g. Rina Akter') }}"
-                        class="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @error('name') border-[#b42318] @enderror"
+                        class="mt-1.5 h-11 w-full border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @error('name') border-[#b42318] @enderror"
                     >
                     @error('name')
                         <p class="mt-1 text-[12px] text-[#b42318]" role="alert">{{ $message }}</p>
@@ -39,7 +39,7 @@
                         inputmode="tel"
                         autocomplete="tel"
                         placeholder="01XXXXXXXXX"
-                        class="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @error('phone') border-[#b42318] @enderror"
+                        class="mt-1.5 h-11 w-full border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @error('phone') border-[#b42318] @enderror"
                     >
                     @error('phone')
                         <p class="mt-1 text-[12px] text-[#b42318]" role="alert">{{ $message }}</p>
@@ -54,7 +54,7 @@
                         name="password"
                         required
                         autocomplete="new-password"
-                        class="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors focus:border-accent @error('password') border-[#b42318] @enderror"
+                        class="mt-1.5 h-11 w-full border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors focus:border-accent @error('password') border-[#b42318] @enderror"
                     >
                     @error('password')
                         <p class="mt-1 text-[12px] text-[#b42318]" role="alert">{{ $message }}</p>
@@ -69,13 +69,13 @@
                         name="password_confirmation"
                         required
                         autocomplete="new-password"
-                        class="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors focus:border-accent"
+                        class="mt-1.5 h-11 w-full border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors focus:border-accent"
                     >
                 </div>
 
                 <button
                     type="submit"
-                    class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-accent bg-accent px-4 text-[13.5px] font-semibold text-white shadow-sm transition-colors hover:bg-accent-hover"
+                    class="mt-5 inline-flex min-h-11 w-full items-center justify-center border border-accent bg-accent px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-accent-hover"
                 >{{ __('Create account') }}</button>
             </form>
 

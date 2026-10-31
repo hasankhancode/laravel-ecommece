@@ -2,20 +2,20 @@
 
 <header
     data-store-header
-    class="sticky top-0 z-40 border-b border-accent/20 bg-surface transition-[translate,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-[hidden=true]:-translate-y-[var(--store-hide,72px)] data-[hidden=true]:shadow-none data-[scrolled=true]:shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
+    class="sticky top-0 z-40 border-b border-accent/20 bg-surface transition-[translate,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-[hidden=true]:-translate-y-[var(--store-hide,72px)] data-[hidden=true]:shadow-none data-[scrolled=true]:shadow-[0_2px_10px_rgba(16,24,40,0.06)]"
 >
     <div
         data-header-top
-        class="relative mx-auto flex h-[60px] w-full max-w-[1440px] items-center gap-3 px-3 sm:px-5 md:h-[80px] md:gap-6 lg:px-10"
+        class="relative mx-auto flex h-[62px] w-full max-w-[1440px] items-center gap-3 px-4 sm:px-6 md:h-[76px] md:gap-5 lg:px-10"
     >
         <button
             type="button"
             data-nav-open
             aria-controls="nav-drawer"
             aria-label="{{ __('Open menu') }}"
-            class="-ml-1.5 inline-flex h-10 w-10 shrink-0 items-center justify-center text-ink-soft md:hidden"
+            class="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-soft transition-colors hover:bg-accent-soft hover:text-ink md:hidden"
         >
-            <x-frontend.icon name="bars-staggered" :size="24" />
+            <x-frontend.icon name="bars-staggered" :size="23" />
         </button>
 
         <a
@@ -29,21 +29,20 @@
                     alt="{{ $settings->shopName() }}"
                     width="160"
                     height="44"
-                    class="h-[38px] w-auto max-w-[200px] object-contain lg:h-[42px]"
+                    class="h-[36px] w-auto max-w-[190px] object-contain lg:h-[40px]"
                 >
             @else
-                <span class="display text-[24px] leading-none lg:text-[28px]">{{ $settings->shopName() }}</span>
+                <span class="display text-[23px] leading-none lg:text-[27px]">{{ $settings->shopName() }}</span>
             @endif
         </a>
 
         <div class="hidden min-w-0 flex-1 justify-center md:flex">
-            <x-frontend.search-form class="w-full max-w-[672px]" />
+            <x-frontend.search-form class="w-full max-w-[600px]" />
         </div>
 
-        <div class="ml-auto flex shrink-0 items-center gap-2 md:ml-0 md:gap-4 lg:gap-5">
-            <div class="hidden items-center gap-5 lg:flex">
+        <div class="ml-auto flex shrink-0 items-center gap-0.5 md:ml-0 md:gap-1 lg:gap-1.5">
+            <div class="hidden items-center gap-0.5 lg:flex">
                 <x-frontend.nav-action icon="truck" :label="__('Track order')" :href="route('frontend.track-order')" />
-                <x-frontend.nav-action icon="heart" :label="__('Wishlist')" inert />
             </div>
 
             <x-frontend.nav-action
@@ -56,15 +55,13 @@
                 aria-haspopup="dialog"
             />
 
-            <span class="hidden h-6 w-px bg-accent/20 sm:block" aria-hidden="true"></span>
+            <span class="mx-1 hidden h-5 w-px bg-line sm:block" aria-hidden="true"></span>
 
             <a
                 href="{{ auth('customer')->check() ? route('frontend.account.dashboard') : route('frontend.account.login') }}"
-                class="hidden items-center gap-2 text-[13px] font-medium text-ink-soft transition-colors hover:text-ink md:inline-flex"
+                class="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] font-medium text-ink-soft transition-colors hover:bg-accent-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-                <span class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-accent/30 bg-accent-soft text-ink">
-                    <x-frontend.icon name="user" :size="18" />
-                </span>
+                <x-frontend.icon name="user" :size="19" />
                 <span class="hidden xl:inline">{{ auth('customer')->check() ? __('Account') : __('Log in') }}</span>
             </a>
         </div>

@@ -80,6 +80,13 @@
         <link rel="icon" href="{{ $settings->faviconUrl() }}">
     @endif
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@300;400;500;600;700&family=Jost:wght@300;400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap"
+    >
+
     <style>
         :root {
             --store-accent: {{ $primary }};
@@ -102,7 +109,7 @@
     <x-frontend.tracking />
 </head>
 <body @class([
-    'min-h-dvh bg-gray-50 text-ink antialiased',
+    'min-h-dvh bg-white text-ink antialiased',
     'pb-[calc(56px+env(safe-area-inset-bottom))] md:pb-0' => ! request()->routeIs('frontend.checkout', 'frontend.order.received'),
 ])>
     <a

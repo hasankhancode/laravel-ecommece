@@ -1,9 +1,19 @@
 <x-layouts.frontend :title="__('Checkout')">
-    <section class="mx-auto w-full max-w-[1440px] px-3 pt-5 pb-24 sm:px-5 sm:pb-10 lg:px-10 lg:pt-7">
-        <h1 class="display text-[24px] leading-tight sm:text-[28px] lg:text-[32px]">{{ __('Checkout') }}</h1>
+    <section class="mx-auto w-full max-w-[1440px] px-3 pt-5 pb-24 sm:px-5 sm:pb-10 lg:px-10 lg:pt-8">
+        <div class="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+            <div>
+                <h1 class="font-display text-[28px] font-medium leading-tight tracking-[-0.01em] sm:text-[34px] lg:text-[40px]">{{ __('Checkout') }}</h1>
+                <p class="mt-1.5 text-[13px] text-ink-muted">{{ __('Cash on delivery. Delivery charge is added before you confirm.') }}</p>
+            </div>
+
+            <p class="inline-flex items-center gap-2 text-[12px] font-semibold text-[#1b7f4b]">
+                <x-frontend.icon name="shield" :size="18" />
+                {{ __('Secure checkout') }}
+            </p>
+        </div>
 
         @error('g-recaptcha-response')
-            <p class="mt-3 rounded-md border border-[#fecdca] bg-[#fef3f2] px-3 py-2 text-[12.5px] text-[#b42318]" role="alert">{{ $message }}</p>
+            <p class="mt-4 border border-[#fecdca] bg-[#fef3f2] px-3 py-2 text-[12.5px] text-[#b42318]" role="alert">{{ $message }}</p>
         @enderror
 
         <form
@@ -17,7 +27,7 @@
             data-summary-url="{{ route('frontend.checkout.summary') }}"
             data-coupon-apply-url="{{ route('frontend.checkout.coupon.apply') }}"
             data-coupon-remove-url="{{ route('frontend.checkout.coupon.remove') }}"
-            class="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-7"
+            class="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-8"
         >
             @csrf
 
@@ -25,10 +35,16 @@
                 <input type="hidden" name="g-recaptcha-response" data-recaptcha-token>
             @endif
 
-            <div class="rounded-md border border-line bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-6">
-                <h2 class="text-[15px] font-semibold text-[var(--store-ink)]">{{ __('Delivery details') }}</h2>
+            <div class="border border-line bg-white p-4 sm:p-6">
+                <div class="border-b border-line pb-4">
+                    <div class="flex items-center gap-2">
+                        <x-frontend.icon name="truck" :size="18" class="text-accent" />
+                        <h2 class="text-[15px] font-semibold text-[var(--store-ink)]">{{ __('Delivery details') }}</h2>
+                    </div>
+                    <p class="mt-1 text-[12px] text-ink-muted">{{ __('Where should we send your order?') }}</p>
+                </div>
 
-                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div class="mt-5 grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="name" class="text-[12.5px] font-medium text-ink-soft">{{ __('Your name') }}</label>
                         <input
@@ -40,7 +56,7 @@
                             maxlength="255"
                             autocomplete="name"
                             placeholder="{{ __('e.g. Rina Akter') }}"
-                            class="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors focus:border-accent @error('name') border-[#b42318] @enderror"
+                            class="mt-1.5 h-11 w-full border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @error('name') border-[#b42318] @enderror"
                         >
                         @error('name')
                             <p class="mt-1 text-[12px] text-[#b42318]" role="alert">{{ $message }}</p>
@@ -61,7 +77,7 @@
                             autocomplete="tel"
                             @readonly($customer !== null)
                             placeholder="01XXXXXXXXX"
-                            class="mt-1.5 h-11 w-full rounded-md border border-line px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @if ($customer !== null) bg-paper text-ink-muted @else bg-white @endif @error('phone') border-[#b42318] @enderror"
+                            class="mt-1.5 h-11 w-full border border-line px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @if ($customer !== null) bg-paper text-ink-muted @else bg-white @endif @error('phone') border-[#b42318] @enderror"
                         >
                         @error('phone')
                             <p class="mt-1 text-[12px] text-[#b42318]" role="alert">{{ $message }}</p>
@@ -79,7 +95,7 @@
                         maxlength="1000"
                         autocomplete="street-address"
                         placeholder="{{ __('House, road, area, city') }}"
-                        class="mt-1.5 w-full rounded-md border border-line bg-white px-3 py-2.5 text-[14px] leading-relaxed text-ink outline-none transition-colors focus:border-accent @error('address') border-[#b42318] @enderror"
+                        class="mt-1.5 w-full border border-line bg-white px-3 py-2.5 text-[14px] leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @error('address') border-[#b42318] @enderror"
                     >{{ old('address') }}</textarea>
                     @error('address')
                         <p class="mt-1 text-[12px] text-[#b42318]" role="alert">{{ $message }}</p>
@@ -94,7 +110,7 @@
                             name="delivery_area_id"
                             data-checkout-area
                             required
-                            class="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors focus:border-accent @error('delivery_area_id') border-[#b42318] @enderror"
+                            class="mt-1.5 h-11 w-full border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors focus:border-accent @error('delivery_area_id') border-[#b42318] @enderror"
                         >
                             <option value="">{{ __('Choose your area') }}</option>
                             @foreach ($areas as $deliveryArea)
@@ -118,16 +134,23 @@
                             value="{{ old('note') }}"
                             maxlength="1000"
                             placeholder="{{ __('Landmark, preferred time…') }}"
-                            class="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors focus:border-accent"
+                            class="mt-1.5 h-11 w-full border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent"
                         >
                     </div>
                 </div>
 
                 @error('coupon_code')
-                    <p class="mt-4 rounded-md border border-[#b42318]/30 bg-[#b42318]/5 px-3 py-2 text-[12.5px] text-[#b42318]" role="alert">
+                    <p class="mt-4 border border-[#b42318]/30 bg-[#b42318]/5 px-3 py-2 text-[12.5px] text-[#b42318]" role="alert">
                         {{ $message }}
                     </p>
                 @enderror
+
+                <div class="mt-5 flex items-start gap-3 border-t border-line pt-4">
+                    <x-frontend.icon name="shield" :size="18" class="mt-0.5 text-accent" />
+                    <p class="text-[11.5px] leading-relaxed text-ink-muted">
+                        {{ __('Your details are used only to deliver this order. We never ask for card or mobile banking PIN.') }}
+                    </p>
+                </div>
             </div>
 
             <aside class="lg:sticky lg:top-28" data-checkout-summary>

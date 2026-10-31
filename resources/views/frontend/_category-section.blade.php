@@ -11,7 +11,7 @@
     @endphp
 
     @if ($subtree->isNotEmpty())
-        <nav aria-label="{{ __(':name categories', ['name' => $section->name]) }}" class="flex flex-wrap gap-1.5">
+        <nav aria-label="{{ __(':name categories', ['name' => $section->name]) }}" class="flex flex-wrap justify-center gap-1.5">
             @foreach ($subtree as $child)
                 <a
                     href="{{ route('frontend.category', ['category' => $child->slug]) }}"

@@ -159,6 +159,31 @@ class FrontendHomeTest extends TestCase
             ->assertSee(route('frontend.category', ['category' => 'pantry']), false);
     }
 
+    public function test_the_category_rail_leads_with_the_department_that_holds_the_most_stock(): void
+    {
+        $alpha = Category::factory()->create([
+            'name' => 'Alpha Shelf',
+            'status' => Category::STATUS_ACTIVE,
+        ]);
+        $zulu = Category::factory()->create([
+            'name' => 'Zulu Shelf',
+            'status' => Category::STATUS_ACTIVE,
+        ]);
+
+        Product::factory()->create(['name' => 'Alpha Item', 'category_id' => $alpha->id]);
+
+        foreach (range(1, 3) as $index) {
+            Product::factory()->create([
+                'name' => 'Zulu Item '.$index,
+                'category_id' => $zulu->id,
+            ]);
+        }
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeInOrder(['Zulu Shelf', 'Alpha Shelf']);
+    }
+
     /**
      * A department shelf is the shelf under the top picks, not a copy of it.
      */
@@ -355,7 +380,7 @@ class FrontendHomeTest extends TestCase
         foreach (array_keys(Page::PAGES) as $slug) {
             $this->get(route('frontend.page', $slug))
                 ->assertOk()
-                ->assertSee('This page is being written.');
+                ->assertSee('This page is being prepared.');
         }
     }
 

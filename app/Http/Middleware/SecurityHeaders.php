@@ -58,8 +58,8 @@ class SecurityHeaders
             'https://www.google.com',
             'https://www.gstatic.com',
         ];
-        $styles = ["'self'", "'unsafe-inline'"];
-        $fonts = ["'self'", 'data:'];
+        $styles = ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'];
+        $fonts = ["'self'", 'data:', 'https://fonts.gstatic.com'];
         $images = ["'self'", 'data:', 'blob:', 'https:'];
         $connect = [
             "'self'",

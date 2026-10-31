@@ -13,17 +13,17 @@
         {{ __('Back to orders') }}
     </a>
 
-    <div class="mt-3 rounded-md border border-line bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-6">
+    <div class="mt-3 border border-line bg-white p-5 sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
             <div>
-                <p class="text-[11px] uppercase tracking-[0.08em] text-ink-muted">{{ __('Invoice') }}</p>
-                <p class="mt-1 font-mono text-[18px] font-semibold text-ink">#{{ $invoice }}</p>
+                <p class="text-[11.5px] text-ink-muted">{{ __('Invoice') }}</p>
+                <p class="mt-1 text-[18px] font-semibold text-ink">#{{ $invoice }}</p>
                 <p class="mt-0.5 text-[12px] text-ink-muted">
                     {{ __('Placed :date', ['date' => $order->created_at?->format('d M Y, h:i A')]) }}
                 </p>
             </div>
 
-            <span class="rounded-full bg-accent-soft px-3 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-accent">
+            <span class="rounded-full bg-accent-soft px-3 py-1.5 text-[11.5px] font-semibold  text-accent">
                 {{ \Illuminate\Support\Str::headline($order->status) }}
             </span>
         </div>
@@ -92,15 +92,15 @@
                         @if (filled($order->shipment->tracking_id))
                             <p class="mt-1 text-[12.5px] text-ink-soft">
                                 {{ __('Tracking number') }}:
-                                <span class="font-mono font-semibold text-ink">{{ $order->shipment->tracking_id }}</span>
+                                <span class="font-semibold text-ink">{{ $order->shipment->tracking_id }}</span>
                             </p>
                         @endif
                     </section>
                 @endif
             </div>
 
-            <section class="rounded-md border border-line bg-paper p-4" aria-labelledby="account-order-history">
-                <h2 id="account-order-history" class="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{{ __('Status history') }}</h2>
+            <section class="border border-line bg-paper p-4" aria-labelledby="account-order-history">
+                <h2 id="account-order-history" class="text-[13px] font-semibold text-ink">{{ __('Status history') }}</h2>
 
                 <ol class="mt-3 flex flex-col">
                     @forelse ($history as $entry)

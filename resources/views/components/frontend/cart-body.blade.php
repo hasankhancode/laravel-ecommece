@@ -12,6 +12,15 @@
         </svg>
 
         <p class="mt-6 text-[15px] font-medium text-ink">{{ __('No items in your cart!') }}</p>
+        <p class="mt-1 text-[12.5px] leading-relaxed text-ink-muted">{{ __('Browse the catalog and add something you like.') }}</p>
+
+        <a
+            href="{{ route('frontend.search') }}"
+            class="mt-5 inline-flex min-h-10 items-center justify-center gap-2 bg-accent px-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-accent-hover"
+        >
+            {{ __('Browse products') }}
+            <x-frontend.icon name="arrow" :size="15" />
+        </a>
     </div>
 @else
     <ul role="list" class="space-y-3 pt-4">
@@ -22,8 +31,8 @@
                 $photo = $product->thumbnail();
             @endphp
 
-            <li class="flex gap-3 rounded-xl bg-white p-3">
-                <div class="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[#f1f2f3] p-1.5">
+            <li class="flex gap-3 border-b border-line pb-3 last:border-b-0">
+                <div class="h-16 w-16 shrink-0 overflow-hidden border border-line bg-white p-1">
                     @if ($photo)
                         <img
                             src="{{ $photo->thumbUrl() }}"
@@ -65,7 +74,7 @@
                     </div>
 
                     <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-muted">
-                        <div class="flex items-center rounded-full bg-[#f1f2f3] px-1">
+                        <div class="flex items-center border border-line bg-white">
                             <form method="POST" action="{{ route('frontend.cart.update', $product) }}" data-cart-form="update">
                                 @csrf
                                 @method('PATCH')
@@ -74,13 +83,13 @@
                                 <button
                                     type="submit"
                                     aria-label="{{ __('One fewer :name', ['name' => $product->name]) }}"
-                                    class="flex h-6 w-6 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-white"
+                                    class="flex h-7 w-7 items-center justify-center text-ink-soft transition-colors hover:bg-accent-soft"
                                 >
                                     <x-frontend.icon name="minus" :size="12" />
                                 </button>
                             </form>
 
-                            <span class="w-6 text-center text-[12px] font-semibold text-ink [font-variant-numeric:tabular-nums]" aria-live="polite">
+                            <span class="w-7 text-center text-[12px] font-semibold text-ink [font-variant-numeric:tabular-nums]" aria-live="polite">
                                 {{ $quantity }}
                             </span>
 
@@ -92,7 +101,7 @@
                                 <button
                                     type="submit"
                                     aria-label="{{ __('One more :name', ['name' => $product->name]) }}"
-                                    class="flex h-6 w-6 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-white disabled:opacity-40"
+                                    class="flex h-7 w-7 items-center justify-center text-ink-soft transition-colors hover:bg-accent-soft disabled:opacity-40"
                                     @disabled($quantity >= \App\Frontend\Cart::MAX_QUANTITY)
                                 >
                                     <x-frontend.icon name="plus" :size="12" />
@@ -111,8 +120,10 @@
     </ul>
 @endif
 
-@if ($lines->isNotEmpty() && $suggestions->isNotEmpty())
-    <div class="mt-6" data-suggest>
+@if ($lines->isNotEmpty())
+    <div class="mt-auto">
+        @if ($suggestions->isNotEmpty())
+            <div class="pt-6" data-suggest>
         <div class="flex items-center justify-between gap-4">
             <p class="text-[14px] font-semibold text-ink">{{ __('You May Also Like') }}</p>
 
@@ -122,7 +133,7 @@
                         type="button"
                         data-suggest-prev
                         aria-label="{{ __('See previous suggestions') }}"
-                        class="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white transition-colors hover:bg-accent-hover disabled:opacity-40"
+                        class="flex h-7 w-7 items-center justify-center border border-line bg-white text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
                     >
                         <x-frontend.icon name="chevron" :size="14" class="rotate-90" />
                     </button>
@@ -130,7 +141,7 @@
                         type="button"
                         data-suggest-next
                         aria-label="{{ __('See more suggestions') }}"
-                        class="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-white transition-colors hover:bg-accent-hover disabled:opacity-40"
+                        class="flex h-7 w-7 items-center justify-center border border-line bg-white text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
                     >
                         <x-frontend.icon name="chevron" :size="14" class="-rotate-90" />
                     </button>
@@ -142,8 +153,8 @@
             @foreach ($suggestions as $product)
                 @php $photo = $product->thumbnail(); @endphp
 
-                <div data-suggest-card class="flex w-[190px] shrink-0 gap-3 rounded-xl bg-white p-2.5">
-                    <div class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#f1f2f3] p-1">
+                <div data-suggest-card class="flex w-[190px] shrink-0 gap-3 border border-line bg-white p-2.5">
+                    <div class="h-14 w-14 shrink-0 overflow-hidden border border-line bg-white p-1">
                         @if ($photo)
                             <img
                                 src="{{ $photo->thumbUrl() }}"
@@ -169,7 +180,7 @@
                                 <input type="hidden" name="quantity" value="1">
                                 <button
                                     type="submit"
-                                    class="inline-flex min-h-6 items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white transition-colors hover:bg-accent-hover"
+                                    class="inline-flex min-h-6 items-center gap-1 border border-accent bg-accent px-2 py-0.5 text-[11px] font-semibold text-white transition-colors hover:bg-accent-hover"
                                 >
                                     <x-frontend.icon name="plus" :size="10" />
                                     {{ __('Add') }}
@@ -180,21 +191,21 @@
                 </div>
             @endforeach
         </div>
-    </div>
-@endif
+            </div>
+        @endif
 
-@if ($lines->isNotEmpty())
-    <div class="sticky bottom-0 mt-auto -mx-4 border-t border-black/5 bg-white px-4 py-4">
-        <div class="flex items-center justify-between">
-            <span class="text-[14px] text-ink">{{ __('Total') }}:</span>
-            <x-frontend.price :amount="$subtotal" class="text-[17px] font-bold text-ink" />
+        <div class="sticky bottom-0 -mx-4 border-t border-line bg-white px-4 py-4">
+            <div class="flex items-center justify-between">
+                <span class="text-[14px] text-ink">{{ __('Total') }}:</span>
+                <x-frontend.price :amount="$subtotal" class="text-[17px] font-bold text-ink" />
+            </div>
+
+            <a
+                href="{{ route('frontend.checkout') }}"
+                class="mt-3 flex h-11 w-full items-center justify-center bg-accent text-[12.5px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-accent-hover"
+            >
+                {{ __('Checkout') }}
+            </a>
         </div>
-
-        <a
-            href="{{ route('frontend.checkout') }}"
-            class="mt-3 flex h-11 w-full items-center justify-center rounded-md bg-accent text-[12.5px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-accent-hover"
-        >
-            {{ __('Checkout') }}
-        </a>
     </div>
 @endif

@@ -1,3 +1,9 @@
+@php
+    $settings = \App\Models\Setting::current();
+    $digits = fn (?string $number): string => preg_replace('/\D+/', '', (string) $number) ?? '';
+    $whatsapp = $settings->whatsapp_number ?: $settings->contact_phone;
+@endphp
+
 <x-layouts.frontend
     :title="$page->title"
     :description="filled($page->content) ? \Illuminate\Support\Str::limit(strip_tags($page->content), 155) : null"
@@ -9,8 +15,8 @@
             <span class="text-ink">{{ $page->title }}</span>
         </nav>
 
-        <article class="mt-3 rounded-md border border-line bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-7 lg:p-9">
-            <h1 class="display text-[26px] leading-tight tracking-[-0.02em] text-[var(--store-ink)] sm:text-[30px]">
+        <article class="mt-3 border border-line bg-white p-5 sm:p-7 lg:p-9">
+            <h1 class="text-[26px] font-semibold leading-tight tracking-[-0.01em] text-[var(--store-ink)] sm:text-[30px]">
                 {{ $page->title }}
             </h1>
 
@@ -19,9 +25,35 @@
                     {!! $page->content !!}
                 </div>
             @else
-                <p class="mt-4 max-w-[60ch] text-[14px] leading-relaxed text-ink-muted">
-                    {{ __('This page is being written. Please look again soon.') }}
-                </p>
+                <div class="mt-4 max-w-[60ch]">
+                    <p class="text-[14px] leading-relaxed text-ink-soft">
+                        {{ __('This page is being prepared. For help right now, message us on WhatsApp or call the shop.') }}
+                    </p>
+
+                    <div class="mt-4 flex flex-wrap gap-2.5">
+                        @if (filled($whatsapp))
+                            <a
+                                href="https://wa.me/{{ $digits($whatsapp) }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex min-h-10 items-center gap-2 bg-accent px-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-accent-hover"
+                            >
+                                <x-frontend.icon name="whatsapp" :size="16" />
+                                {{ __('WhatsApp') }}
+                            </a>
+                        @endif
+
+                        @if (filled($settings->contact_phone))
+                            <a
+                                href="tel:{{ $digits($settings->contact_phone) }}"
+                                class="inline-flex min-h-10 items-center gap-2 border border-line-strong bg-white px-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink transition-colors hover:border-accent hover:text-accent"
+                            >
+                                <x-frontend.icon name="phone" :size="16" />
+                                {{ __('Call us') }}
+                            </a>
+                        @endif
+                    </div>
+                </div>
             @endif
         </article>
     </section>

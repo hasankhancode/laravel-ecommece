@@ -2,7 +2,12 @@
 
 @if ($categories->isNotEmpty())
     <section class="store-cat-section" aria-labelledby="home-categories">
-        <h2 id="home-categories" class="store-cat-title">{{ __('Featured Categories') }}</h2>
+        <x-frontend.section-heading
+            id="home-categories"
+            :title="__('Featured Categories')"
+            :href="$href"
+            :link-label="__('View all products')"
+        />
 
         <div class="swiper store-cat-rail" data-cat-swiper>
             <div class="swiper-wrapper">

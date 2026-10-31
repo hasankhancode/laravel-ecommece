@@ -1,7 +1,13 @@
+@php
+    $settings = \App\Models\Setting::current();
+    $digits = fn (?string $number): string => preg_replace('/\D+/', '', (string) $number) ?? '';
+    $whatsapp = $settings->whatsapp_number ?: $settings->contact_phone;
+@endphp
+
 <x-layouts.frontend :title="__('Log in')">
     <section class="mx-auto w-full max-w-[440px] px-3 pt-8 pb-12 sm:px-5 lg:pt-12">
-        <div class="rounded-md border border-line bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-8">
-            <h1 class="display text-[25px] leading-tight">{{ __('Log in') }}</h1>
+        <div class="border border-line bg-white p-6 sm:p-8">
+            <h1 class="text-[26px] font-semibold leading-tight tracking-[-0.01em]">{{ __('Log in') }}</h1>
             <p class="mt-1.5 text-[13px] leading-relaxed text-ink-muted">
                 {{ __('Use the phone number you gave at checkout.') }}
             </p>
@@ -21,7 +27,7 @@
                         inputmode="tel"
                         autocomplete="tel"
                         placeholder="01XXXXXXXXX"
-                        class="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @error('phone') border-[#b42318] @enderror"
+                        class="mt-1.5 h-11 w-full border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-accent @error('phone') border-[#b42318] @enderror"
                     >
                     @error('phone')
                         <p class="mt-1 text-[12px] text-[#b42318]" role="alert">{{ $message }}</p>
@@ -36,7 +42,7 @@
                         name="password"
                         required
                         autocomplete="current-password"
-                        class="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors focus:border-accent @error('password') border-[#b42318] @enderror"
+                        class="mt-1.5 h-11 w-full border border-line bg-white px-3 text-[14px] text-ink outline-none transition-colors focus:border-accent @error('password') border-[#b42318] @enderror"
                     >
                     @error('password')
                         <p class="mt-1 text-[12px] text-[#b42318]" role="alert">{{ $message }}</p>
@@ -56,7 +62,7 @@
 
                 <button
                     type="submit"
-                    class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-accent bg-accent px-4 text-[13.5px] font-semibold text-white shadow-sm transition-colors hover:bg-accent-hover"
+                    class="mt-5 inline-flex min-h-11 w-full items-center justify-center border border-accent bg-accent px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-accent-hover"
                 >{{ __('Log in') }}</button>
             </form>
 
@@ -66,7 +72,18 @@
             </p>
 
             <p class="mt-2 text-center text-[11.5px] leading-relaxed text-ink-muted">
-                {{ __('Forgot your password? Contact the shop and we will reset it for you.') }}
+                {{ __('Forgot your password?') }}
+                @if (filled($whatsapp))
+                    <a
+                        href="https://wa.me/{{ $digits($whatsapp) }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-semibold text-accent hover:underline"
+                    >{{ __('Message us on WhatsApp') }}</a>
+                @elseif (filled($settings->contact_phone))
+                    <a href="tel:{{ $digits($settings->contact_phone) }}" class="font-semibold text-accent hover:underline">{{ __('Call the shop') }}</a>
+                @endif
+                {{ __('and we will reset it for you.') }}
             </p>
         </div>
     </section>

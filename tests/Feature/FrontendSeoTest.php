@@ -187,6 +187,14 @@ class FrontendSeoTest extends TestCase
             "object-src 'none'",
             (string) $response->headers->get('Content-Security-Policy'),
         );
+        $this->assertStringContainsString(
+            'https://fonts.googleapis.com',
+            (string) $response->headers->get('Content-Security-Policy'),
+        );
+        $this->assertStringContainsString(
+            'https://fonts.gstatic.com',
+            (string) $response->headers->get('Content-Security-Policy'),
+        );
     }
 
     public function test_security_txt_lists_a_contact_and_canonical_url(): void

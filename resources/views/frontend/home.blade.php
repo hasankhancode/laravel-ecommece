@@ -44,7 +44,7 @@
                         :link-label="__('View all products')"
                     />
 
-                    <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+                    <div class="store-product-grid">
                         @foreach ($products as $product)
                             <x-frontend.product-card :product="$product" />
                         @endforeach

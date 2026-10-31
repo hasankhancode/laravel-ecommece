@@ -38,6 +38,7 @@ class CustomerControllerTest extends TestCase
             'customer_id' => $customer->id,
             'name' => 'Rakib Hasan',
             'phone' => '01712345678',
+            'delivery_charge' => 0,
             'paid' => 500,
         ]);
 

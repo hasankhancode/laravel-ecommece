@@ -17,13 +17,13 @@
     <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
         @foreach ($stats as $stat)
             <div @class([
-                'rounded-md border bg-white p-3.5 shadow-[0_1px_3px_rgba(16,24,40,0.06)]',
+                'border bg-white p-3.5',
                 'border-accent/40' => $stat['accent'],
                 'border-line' => ! $stat['accent'],
             ])>
-                <p class="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{{ $stat['label'] }}</p>
+                <p class="text-[11px] font-medium text-ink-muted">{{ $stat['label'] }}</p>
                 <p @class([
-                    'mt-1.5 font-mono text-[22px] font-semibold leading-none [font-variant-numeric:tabular-nums]',
+                    'mt-1.5 text-[22px] font-semibold leading-none [font-variant-numeric:tabular-nums]',
                     'text-accent' => $stat['accent'],
                     'text-ink' => ! $stat['accent'],
                 ])>{{ $stat['value'] }}</p>
@@ -31,7 +31,7 @@
         @endforeach
     </div>
 
-    <section class="mt-5 rounded-md border border-line bg-white shadow-[0_1px_3px_rgba(16,24,40,0.06)]" aria-labelledby="recent-orders">
+    <section class="mt-5 border border-line bg-white" aria-labelledby="recent-orders">
         <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
             <h2 id="recent-orders" class="text-[14px] font-semibold text-ink">{{ __('Recent orders') }}</h2>
             <a
@@ -46,7 +46,7 @@
                 <p class="mt-1 text-[12.5px] text-ink-muted">{{ __('Your orders will appear here after your first checkout.') }}</p>
                 <a
                     href="{{ route('frontend.search') }}"
-                    class="mt-4 inline-flex h-10 items-center rounded-md border border-accent px-4 text-[12.5px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
+                    class="mt-4 inline-flex h-10 items-center border border-accent px-4 text-[12.5px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
                 >{{ __('Browse the catalog') }}</a>
             </div>
         @else
@@ -57,14 +57,14 @@
                             href="{{ route('frontend.account.orders.show', $order) }}"
                             class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 transition-colors hover:bg-paper/60"
                         >
-                            <span class="font-mono text-[13px] font-semibold text-ink">
+                            <span class="text-[13px] font-semibold text-ink">
                                 #{{ str_pad((string) $order->getKey(), 6, '0', STR_PAD_LEFT) }}
                             </span>
                             <span class="text-[12px] text-ink-muted">{{ $order->created_at?->format('d M Y') }}</span>
                             <span class="text-[12px] text-ink-muted">
                                 {{ trans_choice(':count item|:count items', $order->items_count) }}
                             </span>
-                            <span class="rounded-full bg-accent-soft px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-accent">
+                            <span class="rounded-full bg-accent-soft px-2.5 py-1 text-[10.5px] font-semibold  text-accent">
                                 {{ \Illuminate\Support\Str::headline($order->status) }}
                             </span>
                             <span class="ml-auto text-[13px] font-semibold text-ink">{{ $money((float) $order->total) }}</span>

@@ -8,7 +8,7 @@
 <nav
     aria-label="{{ __('Mobile navigation') }}"
     data-product-hidden="false"
-    class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-[product-hidden=true]:translate-y-full md:hidden"
+    class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white shadow-[0_-4px_16px_rgba(16,24,40,0.08)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-[product-hidden=true]:translate-y-full md:hidden"
     style="padding-bottom: env(safe-area-inset-bottom)"
 >
     <ul class="grid grid-cols-5">

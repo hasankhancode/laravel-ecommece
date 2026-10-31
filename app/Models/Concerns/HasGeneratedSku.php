@@ -54,6 +54,12 @@ trait HasGeneratedSku
      */
     public static function skuPrefix(string $name): string
     {
+        // A name written only in another script has no Latin letters to build a
+        // readable prefix from, and the transliterator would invent ones.
+        if (preg_match('/[A-Za-z]/', $name) !== 1) {
+            return static::skuFallbackPrefix();
+        }
+
         $words = preg_split('/[^A-Z]+/', Str::upper(Str::ascii($name)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
         if ($words === []) {

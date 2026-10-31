@@ -32,14 +32,14 @@
         @endforeach
     </nav>
 
-    <div class="mt-4 rounded-md border border-line bg-white shadow-[0_1px_3px_rgba(16,24,40,0.06)]">
+    <div class="mt-4 border border-line bg-white">
         @if ($orders->isEmpty())
             <div class="px-5 py-12 text-center">
                 <p class="text-[14px] font-medium text-ink">{{ __('No orders in this view') }}</p>
                 <p class="mt-1 text-[12.5px] text-ink-muted">{{ __('Try another status, or place your first order.') }}</p>
                 <a
                     href="{{ route('frontend.search') }}"
-                    class="mt-4 inline-flex h-10 items-center rounded-md border border-accent px-4 text-[12.5px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
+                    class="mt-4 inline-flex h-10 items-center border border-accent px-4 text-[12.5px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
                 >{{ __('Browse the catalog') }}</a>
             </div>
         @else
@@ -50,7 +50,7 @@
                             href="{{ route('frontend.account.orders.show', $order) }}"
                             class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 transition-colors hover:bg-paper/60 sm:px-5"
                         >
-                            <span class="w-full font-mono text-[13.5px] font-semibold text-ink sm:w-auto">
+                            <span class="w-full text-[13.5px] font-semibold text-ink sm:w-auto">
                                 #{{ str_pad((string) $order->getKey(), 6, '0', STR_PAD_LEFT) }}
                             </span>
 
@@ -60,7 +60,7 @@
                                 {{ trans_choice(':count item|:count items', $order->items_count) }}
                             </span>
 
-                            <span class="rounded-full bg-accent-soft px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-accent">
+                            <span class="rounded-full bg-accent-soft px-2.5 py-1 text-[10.5px] font-semibold  text-accent">
                                 {{ \Illuminate\Support\Str::headline($order->status) }}
                             </span>
 

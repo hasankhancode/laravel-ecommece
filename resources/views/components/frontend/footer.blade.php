@@ -4,6 +4,7 @@
     $digits = fn (?string $number): string => preg_replace('/\D+/', '', (string) $number) ?? '';
     $phone = $settings->contact_phone;
     $email = $settings->contact_email;
+    $whatsapp = $settings->whatsapp_number ?: $phone;
     $address = $settings->business_address;
     $paymentStrip = public_path('images/payments/pay-with-600.png');
     $hasContact = filled($phone) || filled($email);
@@ -32,22 +33,22 @@
                 @endif
 
                 @if ($hasContact || filled($address))
-                    <ul class="mt-1 flex flex-col gap-3.5 text-[14px] leading-relaxed text-ink-soft">
+                    <ul class="mt-1 flex flex-col gap-3.5 text-[13.5px] leading-relaxed text-ink-soft">
                         @if (filled($address))
                             <li class="flex items-start gap-3">
-                                <x-frontend.icon name="pin" :size="18" class="mt-[3px] text-ink-muted" />
-                                <address class="max-w-[32ch] whitespace-pre-line not-italic">{{ $address }}</address>
+                                <x-frontend.icon name="pin" :size="18" class="mt-[3px] text-accent" />
+                                <address class="max-w-[34ch] whitespace-pre-line not-italic">{{ $address }}</address>
                             </li>
                         @endif
                         @if (filled($phone))
                             <li class="flex items-center gap-3">
-                                <x-frontend.icon name="phone" :size="18" class="text-ink-muted" />
+                                <x-frontend.icon name="phone" :size="17" class="text-accent" />
                                 <a href="tel:{{ $digits($phone) }}" class="store-footer-link">{{ $phone }}</a>
                             </li>
                         @endif
                         @if (filled($email))
                             <li class="flex items-center gap-3">
-                                <x-frontend.icon name="mail" :size="18" class="text-ink-muted" />
+                                <x-frontend.icon name="mail" :size="17" class="text-accent" />
                                 <a href="mailto:{{ $email }}" class="store-footer-link">{{ $email }}</a>
                             </li>
                         @endif
@@ -59,9 +60,9 @@
                 <h2 id="footer-shop" class="store-footer-heading">{{ __('Shop') }}</h2>
                 <ul class="store-footer-list">
                     <li>
-                        <a href="{{ route('frontend.search') }}" class="store-footer-link">{{ __('The catalog') }}</a>
+                        <a href="{{ route('frontend.search') }}" class="store-footer-link">{{ __('All products') }}</a>
                     </li>
-                    @foreach ($categories->take(4) as $category)
+                    @foreach ($categories->take(5) as $category)
                         <li>
                             <a
                                 href="{{ route('frontend.category', ['category' => $category->slug]) }}"
@@ -110,6 +111,39 @@
             </nav>
         </div>
 
+        @if (filled($whatsapp) || filled($phone))
+            <div class="store-footer-help">
+                <div>
+                    <p class="text-[13px] font-semibold text-accent">{{ __('Need help with an order?') }}</p>
+                    <p class="mt-1 text-[13px] leading-relaxed text-ink-soft">{{ __('Message us on WhatsApp or call during shop hours.') }}</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    @if (filled($whatsapp))
+                        <a
+                            href="https://wa.me/{{ $digits($whatsapp) }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex min-h-10 items-center gap-2 border border-accent bg-accent px-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-white transition-colors hover:bg-accent-hover"
+                        >
+                            <x-frontend.icon name="whatsapp" :size="16" />
+                            {{ __('WhatsApp') }}
+                        </a>
+                    @endif
+
+                    @if (filled($phone))
+                        <a
+                            href="tel:{{ $digits($phone) }}"
+                            class="inline-flex min-h-10 items-center gap-2 border border-line-strong bg-white px-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink transition-colors hover:border-accent hover:text-accent"
+                        >
+                            <x-frontend.icon name="phone" :size="16" />
+                            {{ __('Call us') }}
+                        </a>
+                    @endif
+                </div>
+            </div>
+        @endif
+
         <div class="store-footer-base">
             @if (file_exists($paymentStrip))
                 <div class="store-footer-pay">
@@ -132,6 +166,10 @@
             @endif
 
             <div class="store-footer-end">
+                <p class="text-[12px] text-ink-muted">
+                    © {{ date('Y') }} {{ $settings->shopName() }}. {{ __('All rights reserved.') }}
+                </p>
+
                 <a href="#main" class="store-footer-toplink">
                     {{ __('Back to top') }}
                     <x-frontend.icon name="arrow" :size="15" />

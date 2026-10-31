@@ -39,7 +39,7 @@
             type="button"
             data-nav-close
             aria-label="{{ __('Close menu') }}"
-            class="-mr-1.5 rounded-full p-2 text-ink-soft transition-colors hover:bg-paper-deep hover:text-ink"
+            class="-mr-1.5 p-2 text-ink-soft transition-colors hover:bg-paper-deep hover:text-ink"
         >
             <x-frontend.icon name="close" :size="18" />
         </button>
@@ -51,9 +51,9 @@
                 $accountCustomer = auth('customer')->user();
             @endphp
 
-            <section aria-label="{{ __('Account') }}" class="rounded-md border border-line bg-paper p-4">
+            <section aria-label="{{ __('Account') }}" class="border border-line bg-paper p-4">
                 <div class="flex items-start gap-3">
-                    <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent">
+                    <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center bg-accent-soft text-accent">
                         <x-frontend.icon name="user" :size="20" />
                     </span>
 
@@ -87,11 +87,11 @@
                             <div class="mt-2 flex flex-wrap items-center gap-2">
                                 <a
                                     href="{{ route('frontend.account.login') }}"
-                                    class="inline-flex h-8 items-center rounded-md border border-accent bg-accent px-3 text-[11.5px] font-semibold text-white transition-colors hover:bg-accent-hover"
+                                    class="inline-flex h-8 items-center border border-accent bg-accent px-3 text-[11.5px] font-semibold text-white transition-colors hover:bg-accent-hover"
                                 >{{ __('Log in') }}</a>
                                 <a
                                     href="{{ route('frontend.account.register') }}"
-                                    class="inline-flex h-8 items-center rounded-md border border-line bg-white px-3 text-[11.5px] font-semibold text-ink-soft transition-colors hover:border-accent hover:text-accent"
+                                    class="inline-flex h-8 items-center border border-line bg-white px-3 text-[11.5px] font-semibold text-ink-soft transition-colors hover:border-accent hover:text-accent"
                                 >{{ __('Create account') }}</a>
                             </div>
                         @endif
@@ -119,8 +119,8 @@
                     <li>
                         @if ($children->isNotEmpty())
                             <details class="group">
-                                <summary class="flex cursor-pointer list-none items-center gap-3 rounded-md py-2 pr-1 [&::-webkit-details-marker]:hidden">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-white text-[12px] font-semibold text-accent">
+                                <summary class="flex cursor-pointer list-none items-center gap-3 py-2 pr-1 [&::-webkit-details-marker]:hidden">
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden border border-line bg-white text-[12px] font-semibold text-accent">
                                         @if ($icon)
                                             <img src="{{ $icon }}" alt="" width="36" height="36" loading="lazy" decoding="async" class="h-full w-full object-contain p-1">
                                         @else
@@ -158,9 +158,9 @@
                         @else
                             <a
                                 href="{{ route('frontend.category', ['category' => $category->slug]) }}"
-                                class="group flex items-center gap-3 rounded-md py-2 pr-1 transition-colors"
+                                class="group flex items-center gap-3 py-2 pr-1 transition-colors"
                             >
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-white text-[12px] font-semibold text-accent">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden border border-line bg-white text-[12px] font-semibold text-accent">
                                     @if ($icon)
                                         <img src="{{ $icon }}" alt="" width="36" height="36" loading="lazy" decoding="async" class="h-full w-full object-contain p-1">
                                     @else
@@ -177,7 +177,7 @@
                     <li>
                         <a
                             href="{{ route('frontend.search') }}"
-                            class="group flex items-center gap-3 rounded-md py-2 pr-1 transition-colors"
+                            class="group flex items-center gap-3 py-2 pr-1 transition-colors"
                         >
                             <span class="min-w-0 flex-1 text-[13.5px] font-medium text-ink">{{ __('The catalog') }}</span>
                             <x-frontend.icon name="chevron" :size="15" class="-rotate-90 text-ink-muted" />
@@ -194,7 +194,7 @@
                 @if (filled($phone))
                     <a
                         href="tel:{{ $digits($phone) }}"
-                        class="flex flex-col gap-1.5 rounded-md border border-line bg-white p-3 transition-colors hover:border-accent"
+                        class="flex flex-col gap-1.5 border border-line bg-white p-3 transition-colors hover:border-accent"
                     >
                         <x-frontend.icon name="phone" :size="18" class="text-accent" />
                         <span class="text-[12.5px] font-semibold leading-none text-ink">{{ __('Call us') }}</span>
@@ -207,7 +207,7 @@
                         href="https://wa.me/{{ $whatsappDigits }}"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="flex flex-col gap-1.5 rounded-md border border-[#1b7f4b]/30 bg-[#1b7f4b]/5 p-3 transition-colors hover:border-[#1b7f4b]"
+                        class="flex flex-col gap-1.5 border border-[#1b7f4b]/30 bg-[#1b7f4b]/5 p-3 transition-colors hover:border-[#1b7f4b]"
                     >
                         <x-frontend.icon name="whatsapp" :size="18" class="text-[#1b7f4b]" />
                         <span class="text-[12.5px] font-semibold leading-none text-ink">{{ __('WhatsApp') }}</span>
