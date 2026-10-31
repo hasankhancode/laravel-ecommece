@@ -3,13 +3,7 @@
         <div class="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
             <div>
                 <h1 class="font-display text-[28px] font-medium leading-tight tracking-[-0.01em] sm:text-[34px] lg:text-[40px]">{{ __('Checkout') }}</h1>
-                <p class="mt-1.5 text-[13px] text-ink-muted">{{ __('Cash on delivery. Delivery charge is added before you confirm.') }}</p>
             </div>
-
-            <p class="inline-flex items-center gap-2 text-[12px] font-semibold text-[#1b7f4b]">
-                <x-frontend.icon name="shield" :size="18" />
-                {{ __('Secure checkout') }}
-            </p>
         </div>
 
         @error('g-recaptcha-response')
@@ -144,13 +138,6 @@
                         {{ $message }}
                     </p>
                 @enderror
-
-                <div class="mt-5 flex items-start gap-3 border-t border-line pt-4">
-                    <x-frontend.icon name="shield" :size="18" class="mt-0.5 text-accent" />
-                    <p class="text-[11.5px] leading-relaxed text-ink-muted">
-                        {{ __('Your details are used only to deliver this order. We never ask for card or mobile banking PIN.') }}
-                    </p>
-                </div>
             </div>
 
             <aside class="lg:sticky lg:top-28" data-checkout-summary>
