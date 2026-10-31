@@ -102,4 +102,56 @@ class ApiAdminTest extends TestCase
             ->assertJsonPath('data.0.name', 'Rakib Hasan')
             ->assertJsonPath('data.0.orders_count', 0);
     }
+
+    public function test_an_order_can_be_created_from_the_app(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $product = Product::factory()->create([
+            'name' => 'Copper Cup',
+            'original_price' => 500,
+            'discount_type' => Product::DISCOUNT_NONE,
+        ]);
+
+        $this->postJson('/api/v1/admin/orders', [
+            'name' => 'Rina Akter',
+            'phone' => '01992222098',
+            'address' => 'House 4, Mirpur',
+            'status' => Order::STATUS_NEW,
+            'discount_type' => Order::DISCOUNT_NONE,
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 2],
+            ],
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.total', 1000);
+
+        $this->assertDatabaseHas('orders', ['name' => 'Rina Akter', 'subtotal' => 1000.00]);
+    }
+
+    public function test_a_staff_account_can_be_created_from_the_app(): void
+    {
+        Sanctum::actingAs($this->admin());
+
+        $this->postJson('/api/v1/admin/staff', [
+            'name' => 'New Staff',
+            'email' => 'staff@example.com',
+            'position' => 'Packer',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'roles' => [],
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.email', 'staff@example.com');
+
+        $this->assertDatabaseHas('admins', ['email' => 'staff@example.com']);
+    }
+
+    public function test_couriers_are_listed_for_the_app(): void
+    {
+        Sanctum::actingAs($this->admin());
+
+        $this->getJson('/api/v1/admin/couriers')
+            ->assertOk()
+            ->assertJsonStructure(['data']);
+    }
 }

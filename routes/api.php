@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Admin\AuthController;
 use App\Http\Controllers\Api\V1\Admin\CategoryController;
 use App\Http\Controllers\Api\V1\Admin\CouponController;
+use App\Http\Controllers\Api\V1\Admin\CourierController;
 use App\Http\Controllers\Api\V1\Admin\CustomerController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\DeliveryAreaController;
@@ -28,6 +29,8 @@ Route::prefix('v1/admin')->name('api.v1.admin.')->group(function (): void {
 
         Route::get('orders/statuses', [OrderController::class, 'statuses'])->middleware('admin.permission:orders.view');
         Route::get('orders', [OrderController::class, 'index'])->middleware('admin.permission:orders.view');
+        Route::post('orders', [OrderController::class, 'store'])->middleware('admin.permission:orders.create');
+        Route::match(['put', 'patch'], 'orders/{order}', [OrderController::class, 'update'])->middleware('admin.permission:orders.update');
         Route::get('orders/{order}', [OrderController::class, 'show'])->middleware('admin.permission:orders.view');
         Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->middleware('admin.permission:orders.update');
         Route::post('orders/{order}/comment', [OrderController::class, 'comment'])->middleware('admin.permission:orders.update');
@@ -39,7 +42,9 @@ Route::prefix('v1/admin')->name('api.v1.admin.')->group(function (): void {
         Route::delete('products/{product}', [ProductController::class, 'destroy'])->middleware('admin.permission:products.delete');
         Route::post('products/{product}/images', [ProductController::class, 'uploadImage'])->middleware('admin.permission:products.update');
         Route::delete('products/{product}/images/{image}', [ProductController::class, 'deleteImage'])->middleware('admin.permission:products.update');
+        Route::post('products/{product}/variants', [ProductController::class, 'storeVariant'])->middleware('admin.permission:products.update');
         Route::patch('products/{product}/variants/{variant}', [ProductController::class, 'updateVariant'])->middleware('admin.permission:products.update');
+        Route::delete('products/{product}/variants/{variant}', [ProductController::class, 'destroyVariant'])->middleware('admin.permission:products.update');
 
         Route::get('categories', [CategoryController::class, 'index'])->middleware('admin.permission:categories.view');
         Route::post('categories', [CategoryController::class, 'store'])->middleware('admin.permission:categories.create');
@@ -57,9 +62,18 @@ Route::prefix('v1/admin')->name('api.v1.admin.')->group(function (): void {
         Route::delete('coupons/{coupon}', [CouponController::class, 'destroy'])->middleware('admin.permission:coupons.delete');
 
         Route::get('sliders', [SliderController::class, 'index'])->middleware('admin.permission:sliders.view');
+        Route::post('sliders', [SliderController::class, 'store'])->middleware('admin.permission:sliders.create');
         Route::match(['put', 'patch'], 'sliders/{slider}', [SliderController::class, 'update'])->middleware('admin.permission:sliders.update');
+        Route::patch('sliders/{slider}/details', [SliderController::class, 'updateDetails'])->middleware('admin.permission:sliders.update');
         Route::patch('sliders/{slider}/toggle', [SliderController::class, 'toggle'])->middleware('admin.permission:sliders.update');
         Route::delete('sliders/{slider}', [SliderController::class, 'destroy'])->middleware('admin.permission:sliders.delete');
+
+        Route::get('couriers', [CourierController::class, 'index'])->middleware('admin.permission:couriers.view');
+        Route::post('couriers', [CourierController::class, 'store'])->middleware('admin.permission:couriers.create');
+        Route::match(['put', 'patch'], 'couriers/{courier}', [CourierController::class, 'update'])->middleware('admin.permission:couriers.update');
+        Route::match(['put', 'patch'], 'couriers/{courier}/configure', [CourierController::class, 'configure'])->middleware('admin.permission:couriers.update');
+        Route::patch('couriers/{courier}/toggle', [CourierController::class, 'toggle'])->middleware('admin.permission:couriers.update');
+        Route::delete('couriers/{courier}', [CourierController::class, 'destroy'])->middleware('admin.permission:couriers.delete');
 
         Route::get('delivery-areas', [DeliveryAreaController::class, 'index'])->middleware('admin.permission:settings.view');
         Route::post('delivery-areas', [DeliveryAreaController::class, 'store'])->middleware('admin.permission:settings.update');
@@ -75,9 +89,11 @@ Route::prefix('v1/admin')->name('api.v1.admin.')->group(function (): void {
         Route::delete('tracking-integrations/{tracking_integration}', [TrackingIntegrationController::class, 'destroy'])->middleware('admin.permission:tracking.delete');
 
         Route::get('staff', [StaffController::class, 'index'])->middleware('admin.permission:staff.view');
+        Route::post('staff', [StaffController::class, 'store'])->middleware('admin.permission:staff.create');
         Route::get('roles', [StaffController::class, 'roles'])->middleware('admin.permission:roles.view');
         Route::get('permissions', [StaffController::class, 'permissions'])->middleware('admin.permission:permissions.view');
         Route::put('staff/{admin}/roles', [StaffController::class, 'updateRoles'])->middleware('admin.permission:staff.update');
+        Route::delete('staff/{admin}', [StaffController::class, 'destroy'])->middleware('admin.permission:staff.delete');
 
         Route::get('settings', [SettingsController::class, 'show'])->middleware('admin.permission:settings.view');
         Route::put('settings', [SettingsController::class, 'update'])->middleware('admin.permission:settings.update');

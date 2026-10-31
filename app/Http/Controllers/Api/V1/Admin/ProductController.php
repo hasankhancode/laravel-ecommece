@@ -135,9 +135,37 @@ class ProductController extends ApiController
             'sku' => ['sometimes', 'nullable', 'string', 'max:255'],
             'price' => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'in_stock' => ['sometimes', 'boolean'],
+            'option_values' => ['sometimes', 'nullable', 'array'],
         ]);
 
         $variant->update($data);
+
+        return $this->ok($this->productData($product->refresh()->load(['images', 'variants', 'category'])));
+    }
+
+    public function storeVariant(Request $request, Product $product): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'sku' => ['nullable', 'string', 'max:255'],
+            'price' => ['nullable', 'numeric', 'min:0'],
+            'in_stock' => ['sometimes', 'boolean'],
+            'option_values' => ['sometimes', 'nullable', 'array'],
+        ]);
+
+        $product->variants()->create([
+            ...$data,
+            'in_stock' => $request->boolean('in_stock', true),
+        ]);
+
+        return $this->ok($this->productData($product->refresh()->load(['images', 'variants', 'category'])), ['created' => true]);
+    }
+
+    public function destroyVariant(Product $product, ProductVariant $variant): JsonResponse
+    {
+        abort_unless((int) $variant->product_id === (int) $product->getKey(), 404);
+
+        $variant->delete();
 
         return $this->ok($this->productData($product->refresh()->load(['images', 'variants', 'category'])));
     }
