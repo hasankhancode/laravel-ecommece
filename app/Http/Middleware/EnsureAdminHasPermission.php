@@ -17,7 +17,7 @@ class EnsureAdminHasPermission
      */
     public function handle(Request $request, Closure $next, string ...$permissions): Response
     {
-        $admin = $request->user('admin');
+        $admin = $request->user('admin') ?? $request->user();
 
         $allowed = $admin instanceof Admin
             && collect($permissions)->contains(fn (string $permission): bool => $admin->hasPermission($permission));

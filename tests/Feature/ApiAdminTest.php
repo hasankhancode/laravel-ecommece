@@ -1,0 +1,105 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Admin;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Role;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class ApiAdminTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(): Admin
+    {
+        $admin = Admin::factory()->create([
+            'name' => 'API Admin',
+            'email' => 'api@example.com',
+            'password' => 'password123',
+        ]);
+
+        $admin->roles()->attach(Role::factory()->create([
+            'slug' => config('admin.super_admin_role'),
+        ]));
+
+        return $admin;
+    }
+
+    public function test_an_admin_can_sign_in_and_receive_a_device_token(): void
+    {
+        $this->admin();
+
+        $this->postJson('/api/v1/admin/login', [
+            'email' => 'api@example.com',
+            'password' => 'password123',
+            'device_name' => 'test',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.admin.email', 'api@example.com')
+            ->assertJsonStructure(['data' => ['token', 'admin' => ['id', 'name', 'roles', 'permissions']]]);
+    }
+
+    public function test_the_api_rejects_an_unauthenticated_request(): void
+    {
+        $this->getJson('/api/v1/admin/dashboard')->assertUnauthorized();
+    }
+
+    public function test_the_dashboard_returns_its_cards_and_states(): void
+    {
+        Sanctum::actingAs($this->admin());
+
+        $this->getJson('/api/v1/admin/dashboard')
+            ->assertOk()
+            ->assertJsonStructure([
+                'data' => ['cards', 'states', 'success_rate', 'recent_orders'],
+            ]);
+    }
+
+    public function test_an_order_status_change_is_recorded(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $order = Order::factory()->create(['status' => Order::STATUS_NEW]);
+
+        $this->patchJson("/api/v1/admin/orders/{$order->id}/status", [
+            'status' => Order::STATUS_DELIVERED,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.status', Order::STATUS_DELIVERED);
+
+        $this->assertDatabaseHas('order_status_histories', [
+            'order_id' => $order->id,
+            'from_status' => Order::STATUS_NEW,
+            'to_status' => Order::STATUS_DELIVERED,
+        ]);
+    }
+
+    public function test_a_product_can_be_quickly_unpublished_from_the_app(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $product = Product::factory()->create(['published' => true, 'in_stock' => true]);
+
+        $this->patchJson("/api/v1/admin/products/{$product->id}", [
+            'published' => false,
+            'in_stock' => false,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.published', false)
+            ->assertJsonPath('data.in_stock', false);
+    }
+
+    public function test_the_customer_list_includes_their_trade(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $customer = Customer::factory()->create(['name' => 'Rakib Hasan']);
+
+        $this->getJson('/api/v1/admin/customers')
+            ->assertOk()
+            ->assertJsonPath('data.0.name', 'Rakib Hasan')
+            ->assertJsonPath('data.0.orders_count', 0);
+    }
+}

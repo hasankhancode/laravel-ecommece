@@ -34,6 +34,16 @@ class DashboardController extends Controller
      */
     public function __invoke(Request $request): View
     {
+        return view('admin.dashboard', $this->data($request));
+    }
+
+    /**
+     * The dashboard's data, shared by the Blade page and the mobile API.
+     *
+     * @return array<string, mixed>
+     */
+    public function data(Request $request): array
+    {
         [$start, $end, $days] = $this->window($request);
 
         $summary = $this->summary($start, $end);
@@ -41,7 +51,7 @@ class DashboardController extends Controller
 
         $states = $this->statusCounts($start, $end);
 
-        return view('admin.dashboard', [
+        return [
             'from' => $start->toDateString(),
             'to' => $end->subDay()->toDateString(),
             'days' => $days,
@@ -59,7 +69,7 @@ class DashboardController extends Controller
             'recentOrders' => $this->recentOrders(),
             'bestSellers' => $this->bestSellers($start, $end),
             'bestCategories' => $this->bestCategories($start, $end),
-        ]);
+        ];
     }
 
     /**
