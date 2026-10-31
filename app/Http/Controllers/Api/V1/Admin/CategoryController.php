@@ -17,10 +17,12 @@ class CategoryController extends ApiController
 
     public function index(): JsonResponse
     {
-        $categories = Category::query()
-            ->withCount('products')
-            ->orderBy('name')
-            ->get();
+        $categories = Category::tree();
+        $counts = Category::query()->withCount('products')->pluck('products_count', 'id');
+
+        $categories->each(function (Category $category) use ($counts): void {
+            $category->products_count = (int) ($counts[$category->getKey()] ?? 0);
+        });
 
         return $this->ok($categories->map(fn (Category $category): array => $this->categoryData($category))->values()->all());
     }

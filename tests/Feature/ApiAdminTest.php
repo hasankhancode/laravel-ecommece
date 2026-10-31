@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Admin;
+use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
@@ -153,6 +154,24 @@ class ApiAdminTest extends TestCase
         $this->getJson('/api/v1/admin/couriers')
             ->assertOk()
             ->assertJsonStructure(['data']);
+    }
+
+    public function test_category_levels_are_labelled_for_the_app(): void
+    {
+        Sanctum::actingAs($this->admin());
+
+        $root = Category::factory()->create(['name' => 'Gadgets']);
+        $child = Category::factory()->create(['name' => 'Lighter', 'parent_id' => $root->id]);
+        Category::factory()->create(['name' => 'Cigrate', 'parent_id' => $child->id]);
+
+        $this->getJson('/api/v1/admin/categories')
+            ->assertOk()
+            ->assertJsonPath('data.0.name', 'Gadgets')
+            ->assertJsonPath('data.0.level_label', 'Category')
+            ->assertJsonPath('data.1.name', 'Lighter')
+            ->assertJsonPath('data.1.level_label', 'Sub category')
+            ->assertJsonPath('data.2.name', 'Cigrate')
+            ->assertJsonPath('data.2.level_label', 'Sub sub category');
     }
 
     public function test_a_product_description_from_the_app_is_cleaned(): void
