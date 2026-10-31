@@ -174,6 +174,48 @@ class ApiAdminTest extends TestCase
             ->assertJsonPath('data.2.level_label', 'Sub sub category');
     }
 
+    public function test_branding_is_public_for_the_login_screen(): void
+    {
+        $this->getJson('/api/v1/branding')
+            ->assertOk()
+            ->assertJsonStructure(['data' => ['site_name', 'logo_url', 'favicon_url']]);
+    }
+
+    public function test_a_tracking_integration_can_be_managed_from_the_app(): void
+    {
+        Sanctum::actingAs($this->admin());
+
+        $created = $this->postJson('/api/v1/admin/tracking-integrations', [
+            'platform' => 'facebook',
+            'name' => 'Main pixel',
+            'identifier' => '123456789',
+            'access_token' => 'secret-token',
+            'server_side' => true,
+            'active' => true,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Main pixel')
+            ->assertJsonPath('data.has_token', true)
+            ->json('data');
+
+        $this->putJson("/api/v1/admin/tracking-integrations/{$created['id']}", [
+            'platform' => 'facebook',
+            'name' => 'Renamed pixel',
+            'identifier' => '123456789',
+            'server_side' => true,
+            'active' => false,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Renamed pixel')
+            ->assertJsonPath('data.active', false)
+            ->assertJsonPath('data.has_token', true);
+
+        $this->deleteJson("/api/v1/admin/tracking-integrations/{$created['id']}")
+            ->assertOk();
+
+        $this->assertDatabaseMissing('tracking_integrations', ['id' => $created['id']]);
+    }
+
     public function test_a_product_description_from_the_app_is_cleaned(): void
     {
         Sanctum::actingAs($this->admin());

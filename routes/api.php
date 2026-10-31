@@ -15,7 +15,10 @@ use App\Http\Controllers\Api\V1\Admin\SettingsController;
 use App\Http\Controllers\Api\V1\Admin\SliderController;
 use App\Http\Controllers\Api\V1\Admin\StaffController;
 use App\Http\Controllers\Api\V1\Admin\TrackingIntegrationController;
+use App\Http\Controllers\Api\V1\BrandingController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('v1/branding', BrandingController::class)->middleware('throttle:60,1');
 
 Route::prefix('v1/admin')->name('api.v1.admin.')->group(function (): void {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -90,6 +93,8 @@ Route::prefix('v1/admin')->name('api.v1.admin.')->group(function (): void {
         Route::put('pages/{page}', [PageController::class, 'update'])->middleware('admin.permission:settings.update');
 
         Route::get('tracking-integrations', [TrackingIntegrationController::class, 'index'])->middleware('admin.permission:tracking.view');
+        Route::post('tracking-integrations', [TrackingIntegrationController::class, 'store'])->middleware('admin.permission:tracking.create');
+        Route::match(['put', 'patch'], 'tracking-integrations/{tracking_integration}', [TrackingIntegrationController::class, 'update'])->middleware('admin.permission:tracking.update');
         Route::patch('tracking-integrations/{tracking_integration}/toggle', [TrackingIntegrationController::class, 'toggle'])->middleware('admin.permission:tracking.update');
         Route::delete('tracking-integrations/{tracking_integration}', [TrackingIntegrationController::class, 'destroy'])->middleware('admin.permission:tracking.delete');
 
