@@ -10,16 +10,6 @@
     $waText = rawurlencode(__('Hello, I would like to order :name', ['name' => $product->name]).' — '.route('frontend.product', $product));
 
     $summary = trim(html_entity_decode((string) $product->short_description, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-
-    if ($summary === '' || preg_match('/[.!?]$/', $summary) !== 1) {
-        $plain = trim(preg_replace(
-            '/\s+/',
-            ' ',
-            html_entity_decode(strip_tags((string) $product->description), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-        ) ?? '');
-        $first = \Illuminate\Support\Str::before($plain, '. ');
-        $summary = $first !== $plain ? $first.'.' : \Illuminate\Support\Str::limit($plain, 180);
-    }
 @endphp
 
 <x-layouts.frontend :title="$product->name" :description="$product->short_description">

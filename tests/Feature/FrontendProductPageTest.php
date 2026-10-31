@@ -43,6 +43,33 @@ class FrontendProductPageTest extends TestCase
             ->assertSee('Description');
     }
 
+    public function test_a_changed_short_description_is_shown_without_needing_a_full_stop(): void
+    {
+        $product = Product::factory()->create([
+            'name' => 'Brass Kettle',
+            'short_description' => 'Fresh summary without a full stop',
+            'description' => '<p>The old body text.</p>',
+        ]);
+
+        $html = $this->get(route('frontend.product', $product))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/text-ink-soft">\s*Fresh summary without a full stop\s*</', $html);
+    }
+
+    public function test_removing_the_short_description_hides_it_from_the_product_page(): void
+    {
+        $product = Product::factory()->create([
+            'name' => 'Brass Kettle',
+            'short_description' => null,
+            'description' => '<p>The long description still shows.</p>',
+        ]);
+
+        $html = $this->get(route('frontend.product', $product))->assertOk()->getContent();
+
+        $this->assertDoesNotMatchRegularExpression('/class="mt-4 max-w-\[56ch\]/', $html);
+        $this->assertStringContainsString('The long description still shows.', $html);
+    }
+
     public function test_a_draft_product_is_not_found(): void
     {
         $product = Product::factory()->draft()->create();

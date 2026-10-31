@@ -26,6 +26,36 @@ class ProductSkuTest extends TestCase
         $this->actingAs($admin, 'admin');
     }
 
+    public function test_a_short_description_can_be_cleared_from_the_product_form(): void
+    {
+        $product = Product::factory()->create([
+            'name' => 'Wireless Headphones Pro',
+            'short_description' => 'Old summary',
+        ]);
+
+        $this->put(route('admin.products.update', $product), $this->payload([
+            'name' => 'Wireless Headphones Pro',
+            'short_description' => '',
+        ]))->assertRedirect(route('admin.products.index'));
+
+        $this->assertNull($product->refresh()->short_description);
+    }
+
+    public function test_a_short_description_change_is_saved(): void
+    {
+        $product = Product::factory()->create([
+            'name' => 'Wireless Headphones Pro',
+            'short_description' => 'Old summary',
+        ]);
+
+        $this->put(route('admin.products.update', $product), $this->payload([
+            'name' => 'Wireless Headphones Pro',
+            'short_description' => 'New summary',
+        ]))->assertRedirect(route('admin.products.index'));
+
+        $this->assertSame('New summary', $product->refresh()->short_description);
+    }
+
     public function test_a_product_saved_without_a_sku_is_given_one_from_its_name(): void
     {
         $this->store(['name' => 'Wireless Headphones Pro']);
