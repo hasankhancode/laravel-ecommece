@@ -14,6 +14,7 @@ use App\Models\Slider;
 use App\Models\TrackingIntegration;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -31,6 +32,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Every canonical and internal link is built from the configured address, not
+        // from the directory the entry script happened to be reached through.
+        $root = rtrim((string) config('app.url'), '/');
+
+        if ($root !== '') {
+            URL::forceRootUrl($root);
+
+            if (str_starts_with($root, 'https://')) {
+                URL::forceScheme('https');
+            }
+        }
+
         // Catalog, content and settings changes make every storefront cache key stale.
         foreach ([
             Product::class,

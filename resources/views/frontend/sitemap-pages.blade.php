@@ -7,13 +7,6 @@
         @endif
     </url>
 
-    <url>
-        <loc>{{ route('frontend.search') }}</loc>
-        @if ($lastModified)
-            <lastmod>{{ $lastModified->toAtomString() }}</lastmod>
-        @endif
-    </url>
-
     @foreach ($categories as $category)
         <url>
             <loc>{{ route('frontend.category', ['category' => $category->slug]) }}</loc>

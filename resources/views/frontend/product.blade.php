@@ -48,10 +48,9 @@
                                     >
                                         <img
                                             src="{{ $image->thumbUrl() }}"
-                                            alt=""
+                                            alt="{{ $product->name }} — {{ __('Photo :number', ['number' => $loop->iteration]) }}"
                                             width="{{ \App\Models\Product::THUMBNAIL_SIZE }}"
                                             height="{{ \App\Models\Product::THUMBNAIL_SIZE }}"
-                                            loading="lazy"
                                             decoding="async"
                                             class="h-full w-full object-contain"
                                         >
@@ -72,7 +71,7 @@
                                             src="{{ $image->url() }}"
                                             srcset="{{ $image->thumbUrl() }} {{ \App\Models\Product::THUMBNAIL_SIZE }}w, {{ $image->url() }} {{ \App\Models\Product::IMAGE_SIZE }}w"
                                             sizes="(min-width: 1024px) 45vw, (min-width: 768px) 45vw, 92vw"
-                                            alt="{{ $product->name }}"
+                                            alt="{{ $product->name }} — {{ __('Photo :number', ['number' => $loop->iteration]) }}"
                                             width="{{ \App\Models\Product::IMAGE_SIZE }}"
                                             height="{{ \App\Models\Product::IMAGE_SIZE }}"
                                             @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif
@@ -340,7 +339,7 @@
 
                     <div class="border-t border-line px-4 py-5 sm:px-6">
                         <div class="max-w-[78ch] text-[14.5px] leading-[1.85] text-ink-soft [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-2 [&_li]:mb-1.5 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-3 [&_p:last-child]:mb-0 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-5">
-                            {!! $product->description !!}
+                            {!! str_replace(['<br></br>', '<br/></br>', '<br /></br>'], '<br>', (string) $product->description) !!}
                         </div>
 
                         @if ($product->category !== null)
@@ -451,7 +450,7 @@
             <div class="flex items-center gap-3 px-3 py-2">
                 <img
                     src="{{ $cover->thumbUrl() }}"
-                    alt=""
+                    alt="{{ $product->name }}"
                     width="{{ \App\Models\Product::THUMBNAIL_SIZE }}"
                     height="{{ \App\Models\Product::THUMBNAIL_SIZE }}"
                     class="h-10 w-10 shrink-0 border border-line bg-white object-contain p-0.5"

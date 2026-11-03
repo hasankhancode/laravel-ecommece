@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\CanonicalRequests;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Page;
@@ -10,6 +11,8 @@ use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 
 class FrontendSeoTest extends TestCase
@@ -35,7 +38,7 @@ class FrontendSeoTest extends TestCase
             ->assertSee('<meta name="robots" content="index,follow,max-image-preview:large', false)
             ->assertSee('property="og:title"', false)
             ->assertSee('name="twitter:card"', false)
-            ->assertSee('fashion, accessories')
+            ->assertDontSee('name="keywords"', false)
             ->assertSee('"@type":"OnlineStore"', false)
             ->assertSee('"@type":"WebSite"', false)
             ->assertSee('"@type":"SearchAction"', false);
@@ -65,6 +68,8 @@ class FrontendSeoTest extends TestCase
             ->assertSee('"@type":"Offer"', false)
             ->assertSee('"priceCurrency":"BDT"', false)
             ->assertSee('https://schema.org/InStock', false)
+            ->assertSee('"priceValidUntil"', false)
+            ->assertSee('"shippingDetails"', false)
             ->assertSee('"@type":"BreadcrumbList"', false)
             ->assertSee('WHP-001')
             ->assertSee('srcset=', false);
@@ -89,6 +94,10 @@ class FrontendSeoTest extends TestCase
             ->assertSee('<meta name="robots" content="noindex,follow">', false);
 
         $this->get(route('frontend.search', ['q' => 'mouse']))
+            ->assertOk()
+            ->assertSee('<meta name="robots" content="noindex,follow">', false);
+
+        $this->get(route('frontend.search'))
             ->assertOk()
             ->assertSee('<meta name="robots" content="noindex,follow">', false);
 
@@ -256,11 +265,13 @@ class FrontendSeoTest extends TestCase
             ->assertSee(route('frontend.category', ['category' => $category->slug]), false)
             ->assertSee(route('frontend.page', 'about-us'), false)
             ->assertDontSee(route('frontend.product', $draft), false)
+            ->assertDontSee(route('frontend.search'), false)
             ->assertSee('<image:loc>', false);
 
         $this->get(route('sitemap.pages'))
             ->assertOk()
             ->assertSee(route('home'), false)
+            ->assertDontSee(route('frontend.search'), false)
             ->assertDontSee(route('frontend.product', $product), false);
 
         $this->get(route('sitemap.products', ['page' => 1]))
@@ -269,6 +280,37 @@ class FrontendSeoTest extends TestCase
 
         $this->get(route('sitemap.products', ['page' => 2]))
             ->assertNotFound();
+    }
+
+    public function test_the_public_entry_directory_is_not_a_second_site(): void
+    {
+        $request = Request::create(
+            'http://localhost:8000/public/search',
+            'GET',
+            [],
+            [],
+            [],
+            [
+                'SCRIPT_NAME' => '/public/index.php',
+                'SCRIPT_FILENAME' => public_path('index.php'),
+                'PHP_SELF' => '/public/index.php',
+            ],
+        );
+
+        $this->expectException(NotFoundHttpException::class);
+
+        app(CanonicalRequests::class)
+            ->handle($request, fn () => response('ok'));
+    }
+
+    public function test_a_trailing_slash_is_redirected_to_the_canonical_path(): void
+    {
+        $request = Request::create('http://localhost:8000/search/');
+        $response = app(CanonicalRequests::class)
+            ->handle($request, fn () => response('ok'));
+
+        $this->assertSame(301, $response->getStatusCode());
+        $this->assertSame(route('frontend.search'), $response->headers->get('Location'));
     }
 
     public function test_robots_points_to_the_sitemap_and_closes_private_surfaces(): void

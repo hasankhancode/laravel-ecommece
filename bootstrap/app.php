@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CanonicalRequests;
 use App\Http\Middleware\EnsureAdminHasPermission;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(CanonicalRequests::class);
 
         $middleware->alias([
             'admin.permission' => EnsureAdminHasPermission::class,

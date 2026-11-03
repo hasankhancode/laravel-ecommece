@@ -157,6 +157,21 @@ class SeoAssetsController extends Controller
         }
 
         $lines[] = '';
+        $lines[] = '## Products';
+
+        foreach ($this->products()->take(10) as $product) {
+            $lines[] = '- ['.$product->name.']('.route('frontend.product', $product).') — ৳'.number_format((float) $product->price, fmod((float) $product->price, 1.0) === 0.0 ? 0 : 2);
+        }
+
+        $lines[] = '';
+        $lines[] = '## Shopping';
+        $lines[] = '- Currency: BDT (Bangladeshi taka).';
+        $lines[] = '- Delivery: 1-3 working days in Dhaka and nearby areas.';
+        $lines[] = '- Payment: cash on delivery.';
+        $lines[] = '- Delivery charge is shown before the order is confirmed.';
+        $lines[] = '- [Return policy]('.route('frontend.page', 'return-policy').')';
+
+        $lines[] = '';
         $lines[] = '## Information';
 
         foreach ($this->writtenPages() as $page) {

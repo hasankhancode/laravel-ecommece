@@ -33,7 +33,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="bn-BD">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,9 +42,6 @@
     <title>{{ $seo['title'] ?? $pageTitle }}</title>
     @if (filled($seo['description'] ?? $metaDescription))
         <meta name="description" content="{{ $seo['description'] ?? $metaDescription }}">
-    @endif
-    @if (filled($settings->meta_keywords))
-        <meta name="keywords" content="{{ $settings->meta_keywords }}">
     @endif
     @if (filled($settings->meta_author))
         <meta name="author" content="{{ $settings->meta_author }}">
@@ -58,7 +55,7 @@
     <meta property="og:title" content="{{ $seo['title'] ?? $pageTitle }}">
     <meta property="og:description" content="{{ $seo['description'] ?? $metaDescription }}">
     <meta property="og:url" content="{{ $seo['canonical'] ?? url()->current() }}">
-    <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale()) }}">
+    <meta property="og:locale" content="bn_BD">
     @if (filled($seoImage))
         <meta property="og:image" content="{{ $seoImage }}">
         <meta property="og:image:alt" content="{{ $seo['title'] ?? $pageTitle }}">

@@ -3,6 +3,7 @@
 namespace App\Seo;
 
 use App\Models\Category;
+use App\Models\DeliveryArea;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\Setting;
@@ -47,8 +48,10 @@ final class SeoManager
     public function product(Product $product): array
     {
         $shop = Setting::current()->shopName();
-        $description = $product->short_description
-            ?: strip_tags((string) $product->description);
+        $shortDescription = trim(strip_tags((string) $product->short_description));
+        $description = $shortDescription !== ''
+            ? $shortDescription
+            : trim(strip_tags((string) $product->description));
         $inStock = $product->in_stock
             && ($product->variants->isEmpty() || $product->variants->contains(fn ($variant): bool => $variant->in_stock));
 
@@ -58,7 +61,7 @@ final class SeoManager
                 '@type' => 'Product',
                 'name' => $product->name,
                 'image' => $product->images->map(fn ($image): string => $image->url())->values()->all(),
-                'description' => Str::limit(trim(strip_tags($description)), 500),
+                'description' => Str::limit($description, 500),
                 'sku' => $product->sku,
                 'category' => $product->category?->name,
                 'brand' => ['@type' => 'Brand', 'name' => $shop],
@@ -71,7 +74,9 @@ final class SeoManager
 
         return [
             'title' => $this->title($product->name, $shop),
-            'description' => Str::limit(trim(strip_tags($description)), self::DESCRIPTION_LIMIT),
+            'description' => $shortDescription !== ''
+                ? $shortDescription
+                : Str::limit($description, self::DESCRIPTION_LIMIT, ''),
             'canonical' => route('frontend.product', $product),
             'robots' => 'index,follow',
             'image' => $product->images->first()?->url(),
@@ -109,7 +114,7 @@ final class SeoManager
             'title' => $this->title($name, $shop),
             'description' => Str::limit($description, self::DESCRIPTION_LIMIT),
             'canonical' => $canonical,
-            'robots' => $query !== '' || $filtered || $products->total() === 0
+            'robots' => $category === null || $query !== '' || $filtered || $products->total() === 0
                 ? 'noindex,follow'
                 : 'index,follow',
             'image' => Setting::current()->logoUrl(),
@@ -216,6 +221,10 @@ final class SeoManager
             ->push((float) $product->price)
             ->filter(fn (float $price): bool => $price > 0);
 
+        $shippingCharge = $product->free_delivery
+            ? 0.0
+            : (float) (DeliveryArea::query()->where('status', DeliveryArea::STATUS_ACTIVE)->min('charge') ?? 0);
+
         $offer = $product->variants->isEmpty()
             ? [
                 '@type' => 'Offer',
@@ -232,8 +241,36 @@ final class SeoManager
             ...$offer,
             'url' => route('frontend.product', $product),
             'priceCurrency' => 'BDT',
+            'priceValidUntil' => now()->addYear()->toDateString(),
             'itemCondition' => 'https://schema.org/NewCondition',
             'availability' => $availability,
+            'shippingDetails' => [
+                '@type' => 'OfferShippingDetails',
+                'shippingRate' => [
+                    '@type' => 'MonetaryAmount',
+                    'value' => number_format($shippingCharge, 2, '.', ''),
+                    'currency' => 'BDT',
+                ],
+                'shippingDestination' => [
+                    '@type' => 'DefinedRegion',
+                    'addressCountry' => 'BD',
+                ],
+                'deliveryTime' => [
+                    '@type' => 'ShippingDeliveryTime',
+                    'handlingTime' => [
+                        '@type' => 'QuantitativeValue',
+                        'minValue' => 0,
+                        'maxValue' => 1,
+                        'unitCode' => 'DAY',
+                    ],
+                    'transitTime' => [
+                        '@type' => 'QuantitativeValue',
+                        'minValue' => 1,
+                        'maxValue' => 3,
+                        'unitCode' => 'DAY',
+                    ],
+                ],
+            ],
             'seller' => [
                 '@type' => 'Organization',
                 'name' => $shop,
