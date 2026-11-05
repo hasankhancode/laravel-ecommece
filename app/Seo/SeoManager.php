@@ -271,6 +271,13 @@ final class SeoManager
                     ],
                 ],
             ],
+            'hasMerchantReturnPolicy' => [
+                '@type' => 'MerchantReturnPolicy',
+                'applicableCountry' => 'BD',
+                'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+                'merchantReturnDays' => 3,
+                'merchantReturnLink' => route('frontend.page', 'return-policy'),
+            ],
             'seller' => [
                 '@type' => 'Organization',
                 'name' => $shop,
@@ -411,6 +418,7 @@ final class SeoManager
             'description' => $settings->site_description,
             'telephone' => $settings->contact_phone,
             'email' => $settings->contact_email,
+            'sameAs' => array_values($settings->socialLinks()) ?: null,
             'contactPoint' => filled($settings->contact_phone) || filled($settings->contact_email)
                 ? array_filter([
                     '@type' => 'ContactPoint',

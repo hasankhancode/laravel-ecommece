@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Storage;
     'contact_phone',
     'whatsapp_number',
     'business_address',
+    'social_facebook',
+    'social_instagram',
+    'social_youtube',
     'primary_color',
     'secondary_color',
     'default_language',
@@ -99,6 +102,20 @@ class Setting extends Model
     public function shopName(): string
     {
         return filled($this->site_name) ? $this->site_name : (string) config('app.name');
+    }
+
+    /**
+     * The shop's public profiles, keyed by network, with empty fields left out.
+     *
+     * @return array<string, string>
+     */
+    public function socialLinks(): array
+    {
+        return array_filter([
+            'facebook' => (string) $this->social_facebook,
+            'instagram' => (string) $this->social_instagram,
+            'youtube' => (string) $this->social_youtube,
+        ], fn (string $url): bool => trim($url) !== '');
     }
 
     /**

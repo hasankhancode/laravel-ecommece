@@ -8,6 +8,7 @@
     $address = $settings->business_address;
     $paymentStrip = public_path('images/payments/pay-with-600.png');
     $hasContact = filled($phone) || filled($email);
+    $socialLinks = $settings->socialLinks();
 @endphp
 
 <footer class="store-footer">
@@ -52,6 +53,24 @@
                                 <a href="mailto:{{ $email }}" class="store-footer-link">{{ $email }}</a>
                             </li>
                         @endif
+                    </ul>
+                @endif
+
+                @if ($socialLinks !== [])
+                    <ul class="store-footer-social" aria-label="{{ __('Social profiles') }}">
+                        @foreach ($socialLinks as $network => $url)
+                            <li>
+                                <a
+                                    href="{{ $url }}"
+                                    class="store-footer-social-link"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="{{ ucfirst($network) }}"
+                                >
+                                    <x-frontend.icon :name="$network" :size="18" />
+                                </a>
+                            </li>
+                        @endforeach
                     </ul>
                 @endif
             </div>

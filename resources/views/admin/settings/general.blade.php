@@ -117,6 +117,20 @@
                             <x-admin.field :label="__('Business address')" name="business_address">
                                 <x-admin.textarea id="business_address" name="business_address" rows="3" :invalid="$errors->has('business_address')" aria-describedby="business_address-error">{{ old('business_address', $setting->business_address) }}</x-admin.textarea>
                             </x-admin.field>
+
+                            <div class="grid gap-5 sm:grid-cols-3">
+                                <x-admin.field :label="__('Facebook')" name="social_facebook">
+                                    <x-admin.input id="social_facebook" name="social_facebook" type="url" :value="old('social_facebook', $setting->social_facebook)" placeholder="https://facebook.com/yourpage" :invalid="$errors->has('social_facebook')" aria-describedby="social_facebook-error" />
+                                </x-admin.field>
+
+                                <x-admin.field :label="__('Instagram')" name="social_instagram">
+                                    <x-admin.input id="social_instagram" name="social_instagram" type="url" :value="old('social_instagram', $setting->social_instagram)" placeholder="https://instagram.com/yourpage" :invalid="$errors->has('social_instagram')" aria-describedby="social_instagram-error" />
+                                </x-admin.field>
+
+                                <x-admin.field :label="__('YouTube')" name="social_youtube">
+                                    <x-admin.input id="social_youtube" name="social_youtube" type="url" :value="old('social_youtube', $setting->social_youtube)" placeholder="https://youtube.com/@yourchannel" :invalid="$errors->has('social_youtube')" aria-describedby="social_youtube-error" />
+                                </x-admin.field>
+                            </div>
                         </div>
                     </x-admin.card>
                 </div>

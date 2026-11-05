@@ -26,6 +26,9 @@
         'mail' => '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 5.5L19.5 7"/>',
         'check' => '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
         'home' => '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1Z"/>',
+        'facebook' => '<path d="M14.5 8.5H17V5h-2.5C11.9 5 10 6.9 10 9.5V12H7.5v3.5H10V21h3.5v-5.5H16l.5-3.5h-3V9.7c0-.7.4-1.2 1-1.2Z"/>',
+        'instagram' => '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" stroke="none"/>',
+        'youtube' => '<rect x="3" y="6.5" width="18" height="11" rx="3"/><path d="m10.5 10 4.5 2-4.5 2z" fill="currentColor" stroke="none"/>',
     ];
 @endphp
 

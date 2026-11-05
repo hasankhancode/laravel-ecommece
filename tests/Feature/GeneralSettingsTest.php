@@ -49,6 +49,9 @@ class GeneralSettingsTest extends TestCase
             'contact_phone' => '01992222098',
             'whatsapp_number' => '01992222098',
             'business_address' => '12 Mirpur Road, Dhaka',
+            'social_facebook' => 'https://facebook.com/rupshika',
+            'social_instagram' => 'https://instagram.com/rupshika',
+            'social_youtube' => 'https://youtube.com/@rupshika',
             'primary_color' => '#123456',
             'secondary_color' => '#abcdef',
             'default_language' => 'en',
@@ -66,6 +69,9 @@ class GeneralSettingsTest extends TestCase
         $this->assertSame('Rupshika', $setting->site_name);
         $this->assertSame('hello@rupshika.com', $setting->contact_email);
         $this->assertSame('01992222098', $setting->whatsapp_number);
+        $this->assertSame('https://facebook.com/rupshika', $setting->social_facebook);
+        $this->assertSame('https://instagram.com/rupshika', $setting->social_instagram);
+        $this->assertSame('https://youtube.com/@rupshika', $setting->social_youtube);
         $this->assertSame('#123456', $setting->primary_color);
         $this->assertSame('#abcdef', $setting->secondary_color);
         $this->assertSame('en', $setting->default_language);

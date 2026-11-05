@@ -44,6 +44,23 @@ class FrontendSeoTest extends TestCase
             ->assertSee('"@type":"SearchAction"', false);
     }
 
+    public function test_social_profiles_reach_the_footer_and_the_store_schema(): void
+    {
+        Setting::query()->create([
+            'site_name' => 'RupShika',
+            'social_facebook' => 'https://facebook.com/rupshika',
+            'social_instagram' => 'https://instagram.com/rupshika',
+            'social_youtube' => 'https://youtube.com/@rupshika',
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('https://facebook.com/rupshika', false)
+            ->assertSee('https://instagram.com/rupshika', false)
+            ->assertSee('https://youtube.com/@rupshika', false)
+            ->assertSee('"sameAs":["https://facebook.com/rupshika","https://instagram.com/rupshika","https://youtube.com/@rupshika"]', false);
+    }
+
     public function test_a_product_page_has_product_offer_and_breadcrumb_schema(): void
     {
         $category = Category::factory()->create(['name' => 'Gadgets', 'status' => Category::STATUS_ACTIVE]);
@@ -70,6 +87,7 @@ class FrontendSeoTest extends TestCase
             ->assertSee('https://schema.org/InStock', false)
             ->assertSee('"priceValidUntil"', false)
             ->assertSee('"shippingDetails"', false)
+            ->assertSee('"merchantReturnDays":3', false)
             ->assertSee('"@type":"BreadcrumbList"', false)
             ->assertSee('WHP-001')
             ->assertSee('srcset=', false);

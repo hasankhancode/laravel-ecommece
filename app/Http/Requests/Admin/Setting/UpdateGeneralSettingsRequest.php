@@ -52,6 +52,9 @@ class UpdateGeneralSettingsRequest extends FormRequest
             'contact_phone' => ['nullable', 'string', 'max:32'],
             'whatsapp_number' => ['nullable', 'string', 'max:32'],
             'business_address' => ['nullable', 'string', 'max:1000'],
+            'social_facebook' => ['nullable', 'url', 'max:2048'],
+            'social_instagram' => ['nullable', 'url', 'max:2048'],
+            'social_youtube' => ['nullable', 'url', 'max:2048'],
 
             // Theme.
             'primary_color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
