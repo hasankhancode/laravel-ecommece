@@ -56,6 +56,27 @@ class ProductSkuTest extends TestCase
         $this->assertSame('New summary', $product->refresh()->short_description);
     }
 
+    public function test_saving_the_description_twice_does_not_add_spaces(): void
+    {
+        $product = Product::factory()->create([
+            'name' => 'Wireless Headphones Pro',
+            'description' => '<p>Hello world</p>',
+        ]);
+
+        $html = '<p>Hello    <strong>world</strong>'."\n".'   again</p>';
+
+        foreach (range(1, 3) as $attempt) {
+            $this->put(route('admin.products.update', $product), $this->payload([
+                'name' => 'Wireless Headphones Pro',
+                'description' => $html,
+            ]))->assertRedirect(route('admin.products.index'));
+
+            $product->refresh();
+
+            $this->assertSame('<p>Hello <strong>world</strong> again</p>', $product->description);
+        }
+    }
+
     public function test_a_product_saved_without_a_sku_is_given_one_from_its_name(): void
     {
         $this->store(['name' => 'Wireless Headphones Pro']);

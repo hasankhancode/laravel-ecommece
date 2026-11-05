@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Frontend;
 use App\Frontend\StoreCache;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Slider;
@@ -141,14 +143,38 @@ class HomeController extends Controller
      */
     private function topPicks(): EloquentCollection
     {
+        $sales = $this->salesCounts();
+
         return Product::query()
             ->with(['images', 'category'])
             ->withCount('variants')
             ->where('published', true)
-            ->orderByDesc('in_stock')
-            ->latest('id')
-            ->limit(10)
-            ->get();
+            ->get()
+            ->sort(function (Product $left, Product $right) use ($sales): int {
+                return ($sales[$right->getKey()] ?? 0) <=> ($sales[$left->getKey()] ?? 0)
+                    ?: ((int) $right->in_stock <=> (int) $left->in_stock)
+                    ?: ($right->getKey() <=> $left->getKey());
+            })
+            ->take(10)
+            ->values();
+    }
+
+    /**
+     * How many units of each product have actually been sold, leaving out orders that
+     * were cancelled or returned.
+     *
+     * @return Collection<int, int>
+     */
+    private function salesCounts(): Collection
+    {
+        return OrderItem::query()
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->whereNotIn('orders.status', [Order::STATUS_CANCELLED, Order::STATUS_RETURNED])
+            ->whereNotNull('order_items.product_id')
+            ->selectRaw('order_items.product_id, SUM(order_items.quantity) as sold')
+            ->groupBy('order_items.product_id')
+            ->pluck('sold', 'product_id')
+            ->map(fn (mixed $sold): int => (int) $sold);
     }
 
     /**
@@ -181,21 +207,34 @@ class HomeController extends Controller
      */
     private function loadSectionProducts(Collection $sections, Collection $topPickIds): void
     {
-        $sections->each(function (Category $section) use ($topPickIds): void {
+        $sales = $this->salesCounts();
+
+        $sections->each(function (Category $section) use ($topPickIds, $sales): void {
             $categoryIds = [$section->getKey(), ...$section->descendantIds()];
 
-            $query = fn (): Builder => Product::query()
+            $products = Product::query()
                 ->with('images')
                 ->withCount('variants')
                 ->whereIn('category_id', $categoryIds)
                 ->where('published', true)
-                ->orderByDesc('in_stock')
-                ->latest('id')
-                ->limit(self::SECTION_PRODUCTS);
+                ->get()
+                ->sort(function (Product $left, Product $right) use ($sales): int {
+                    return ($sales[$right->getKey()] ?? 0) <=> ($sales[$left->getKey()] ?? 0)
+                        ?: ((int) $right->in_stock <=> (int) $left->in_stock)
+                        ?: ($right->getKey() <=> $left->getKey());
+                })
+                ->values();
 
-            $products = $query()->whereNotIn('id', $topPickIds)->get();
+            $fresh = $products->whereNotIn('id', $topPickIds)->take(self::SECTION_PRODUCTS);
 
-            $section->setRelation('products', $products->isEmpty() ? $query()->get() : $products);
+            if ($fresh->count() < self::SECTION_PRODUCTS) {
+                $fresh = $fresh
+                    ->concat($products->whereIn('id', $topPickIds))
+                    ->take(self::SECTION_PRODUCTS)
+                    ->values();
+            }
+
+            $section->setRelation('products', $fresh);
             $section->setRelation('subtree', $this->productCategories($section));
         });
     }

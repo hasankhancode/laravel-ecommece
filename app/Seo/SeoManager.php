@@ -48,10 +48,9 @@ final class SeoManager
     public function product(Product $product): array
     {
         $shop = Setting::current()->shopName();
-        $shortDescription = trim(strip_tags((string) $product->short_description));
-        $description = $shortDescription !== ''
-            ? $shortDescription
-            : trim(strip_tags((string) $product->description));
+        $descriptionText = $this->plainText($product->description);
+        $shortDescription = $this->plainText($product->short_description);
+        $description = $descriptionText !== '' ? $descriptionText : $shortDescription;
         $inStock = $product->in_stock
             && ($product->variants->isEmpty() || $product->variants->contains(fn ($variant): bool => $variant->in_stock));
 
@@ -74,8 +73,8 @@ final class SeoManager
 
         return [
             'title' => $this->title($product->name, $shop),
-            'description' => $shortDescription !== ''
-                ? $shortDescription
+            'description' => $description === ''
+                ? null
                 : Str::limit($description, self::DESCRIPTION_LIMIT, ''),
             'canonical' => route('frontend.product', $product),
             'robots' => 'index,follow',
@@ -83,6 +82,22 @@ final class SeoManager
             'type' => 'product',
             'schemas' => $schemas,
         ];
+    }
+
+    /**
+     * The readable text of an editor body: tags gone, entities decoded, whitespace
+     * collapsed to single spaces.
+     */
+    private function plainText(?string $html): string
+    {
+        if (! is_string($html) || trim($html) === '') {
+            return '';
+        }
+
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace('/\s+/u', ' ', (string) $text) ?? '';
+
+        return trim($text);
     }
 
     public function listing(

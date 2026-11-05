@@ -69,6 +69,7 @@ class FrontendSeoTest extends TestCase
             'slug' => 'wireless-headphones-pro',
             'sku' => 'WHP-001',
             'short_description' => 'Over ear headphones with noise cancelling.',
+            'description' => '<p>Long description with <strong>bold</strong> copy for the headphones.</p>',
             'category_id' => $category->id,
             'original_price' => 2500,
             'in_stock' => true,
@@ -80,6 +81,7 @@ class FrontendSeoTest extends TestCase
 
         $response->assertOk()
             ->assertSee('<link rel="canonical" href="'.route('frontend.product', $product).'">', false)
+            ->assertSee('<meta name="description" content="Long description with bold copy for the headphones.">', false)
             ->assertSee('<meta property="og:type" content="product">', false)
             ->assertSee('"@type":"Product"', false)
             ->assertSee('"@type":"Offer"', false)

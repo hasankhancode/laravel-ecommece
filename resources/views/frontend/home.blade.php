@@ -44,10 +44,21 @@
                         :link-label="__('View all products')"
                     />
 
-                    <div class="store-product-grid">
-                        @foreach ($products as $product)
-                            <x-frontend.product-card :product="$product" />
-                        @endforeach
+                    <div class="store-top-picks" data-top-picks>
+                        <div class="store-product-grid store-top-picks-rail" data-top-picks-rail>
+                            @foreach ($products as $product)
+                                <x-frontend.product-card :product="$product" />
+                            @endforeach
+                        </div>
+
+                        <div class="store-top-picks-nav">
+                            <button type="button" class="store-top-picks-arrow" data-top-picks-prev aria-label="{{ __('Scroll top selling products left') }}">
+                                <x-frontend.icon name="chevron" :size="18" class="rotate-90" />
+                            </button>
+                            <button type="button" class="store-top-picks-arrow" data-top-picks-next aria-label="{{ __('Scroll top selling products right') }}">
+                                <x-frontend.icon name="chevron" :size="18" class="-rotate-90" />
+                            </button>
+                        </div>
                     </div>
                 </section>
             @else

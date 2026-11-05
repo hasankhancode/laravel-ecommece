@@ -65,13 +65,20 @@ trait CleansEditorHtml
     /**
      * Walk the tree and write back only allowed tags, allowed attributes and escaped text.
      */
-    private function rebuild(DOMNode $node): string
+    private function rebuild(DOMNode $node, bool $preformatted = false): string
     {
         $out = '';
 
         foreach ($node->childNodes as $child) {
             if ($child instanceof DOMText) {
-                $out .= htmlspecialchars($child->nodeValue, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $value = $child->nodeValue;
+
+                if (! $preformatted) {
+                    $value = str_replace("\u{00A0}", ' ', $value);
+                    $value = preg_replace('/[ \t\r\n]+/u', ' ', $value) ?? $value;
+                }
+
+                $out .= htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
                 continue;
             }
@@ -88,7 +95,7 @@ trait CleansEditorHtml
 
             if (! isset(self::ALLOWED[$tag])) {
                 // Unknown but harmless: keep what it wrapped, drop the wrapper.
-                $out .= $this->rebuild($child);
+                $out .= $this->rebuild($child, $preformatted);
 
                 continue;
             }
@@ -105,7 +112,9 @@ trait CleansEditorHtml
                 $attributes .= ' '.$name.'="'.htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"';
             }
 
-            $out .= "<{$tag}{$attributes}>".$this->rebuild($child)."</{$tag}>";
+            $inPre = $preformatted || in_array($tag, ['pre', 'code'], true);
+
+            $out .= "<{$tag}{$attributes}>".$this->rebuild($child, $inPre)."</{$tag}>";
         }
 
         return $out;

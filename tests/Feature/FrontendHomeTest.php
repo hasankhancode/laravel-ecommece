@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\OrderItem;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\Setting;
@@ -185,9 +186,10 @@ class FrontendHomeTest extends TestCase
     }
 
     /**
-     * A department shelf is the shelf under the top picks, not a copy of it.
+     * A department shelf fills its ten places, even when the top picks already hold
+     * most of the department's products.
      */
-    public function test_a_department_shelf_does_not_repeat_the_top_picks(): void
+    public function test_a_department_shelf_fills_ten_products_when_top_picks_overlap(): void
     {
         $category = Category::factory()->create([
             'name' => 'Pantry',
@@ -201,13 +203,24 @@ class FrontendHomeTest extends TestCase
             ]);
         }
 
-        // The top picks hold the ten newest products, so only the two oldest are left
-        // for the Pantry shelf.
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Pantry Item 1')
-            ->assertSee('Pantry Item 2')
+            ->assertSee('Pantry Item 10')
             ->assertSee('View all Pantry');
+    }
+
+    public function test_top_selling_products_are_ordered_by_units_sold(): void
+    {
+        $slow = Product::factory()->create(['name' => 'Slow Seller']);
+        $fast = Product::factory()->create(['name' => 'Fast Seller']);
+
+        OrderItem::factory()->forProduct($slow)->create(['quantity' => 1]);
+        OrderItem::factory()->forProduct($fast)->create(['quantity' => 7]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeInOrder(['Fast Seller', 'Slow Seller']);
     }
 
     public function test_an_out_of_stock_product_says_so_on_its_card(): void

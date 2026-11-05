@@ -1083,6 +1083,27 @@ document.querySelectorAll('[data-price-range]').forEach((range) => {
     paint();
 });
 
+/* Top selling: a swipeable rail on desktop with the two arrows that move it. */
+document.querySelectorAll('[data-top-picks]').forEach((slider) => {
+    const rail = slider.querySelector('[data-top-picks-rail]');
+    const previous = slider.querySelector('[data-top-picks-prev]');
+    const next = slider.querySelector('[data-top-picks-next]');
+
+    if (! rail || ! previous || ! next) {
+        return;
+    }
+
+    const move = (direction) => {
+        rail.scrollBy({
+            left: direction * Math.max(rail.clientWidth * 0.8, 240),
+            behavior: 'smooth',
+        });
+    };
+
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+});
+
 /* Home feed: two departments arrive with the page, the rest follow in order as the
    visitor reaches the end of the shelves. */
 const homeFeed = document.querySelector('[data-home-feed]');

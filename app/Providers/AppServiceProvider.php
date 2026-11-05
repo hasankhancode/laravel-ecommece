@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Frontend\StoreCache;
 use App\Models\Admin;
 use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductImage;
@@ -54,6 +56,8 @@ class AppServiceProvider extends ServiceProvider
             Page::class,
             Setting::class,
             TrackingIntegration::class,
+            Order::class,
+            OrderItem::class,
         ] as $model) {
             $model::saved(fn (): mixed => StoreCache::flush());
             $model::deleted(fn (): mixed => StoreCache::flush());

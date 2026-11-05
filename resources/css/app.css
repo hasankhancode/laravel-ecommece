@@ -666,6 +666,58 @@ a.store-more-row:hover {
     .store-product-grid {
         grid-template-columns: repeat(5, minmax(0, 1fr));
     }
+
+    .store-top-picks-rail {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .store-top-picks-rail::-webkit-scrollbar {
+        display: none;
+    }
+
+    .store-top-picks-rail > * {
+        flex: 0 0 calc((100% - 64px) / 5);
+        scroll-snap-align: start;
+    }
+}
+
+.store-top-picks-nav {
+    display: none;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+@media (min-width: 1024px) {
+    .store-top-picks-nav {
+        display: flex;
+    }
+}
+
+.store-top-picks-arrow {
+    display: inline-flex;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--store-line);
+    color: var(--store-ink-soft);
+    background: #ffffff;
+    cursor: pointer;
+    transition:
+        color 160ms ease,
+        border-color 160ms ease;
+}
+
+.store-top-picks-arrow:hover,
+.store-top-picks-arrow:focus-visible {
+    border-color: var(--store-accent);
+    color: var(--store-accent);
 }
 
 
