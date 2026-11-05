@@ -7,6 +7,7 @@ use App\Models\DeliveryArea;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\Setting;
+use DateTimeInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
@@ -41,7 +42,10 @@ final class SeoManager
             'schemas' => [
                 $this->organizationSchema(),
                 $this->websiteSchema(),
+                $this->pageSchema('WebPage', $shop, route('home'), $description, $settings->created_at, $settings->updated_at),
             ],
+            'published_at' => $settings->created_at?->toAtomString(),
+            'modified_at' => $settings->updated_at?->toAtomString(),
         ];
     }
 
@@ -69,6 +73,14 @@ final class SeoManager
                 'offers' => $this->productOffers($product, $inStock, $shop),
             ], fn ($value): bool => $value !== null && $value !== '' && $value !== []),
             $this->breadcrumbs($this->productBreadcrumbs($product)),
+            $this->pageSchema(
+                'WebPage',
+                $product->name,
+                route('frontend.product', $product),
+                $description,
+                $product->created_at,
+                $product->updated_at,
+            ),
         ];
 
         return [
@@ -81,6 +93,8 @@ final class SeoManager
             'image' => $product->images->first()?->url(),
             'type' => 'product',
             'schemas' => $schemas,
+            'published_at' => $product->created_at?->toAtomString(),
+            'modified_at' => $product->updated_at?->toAtomString(),
         ];
     }
 
@@ -181,7 +195,17 @@ final class SeoManager
                         ])
                         ->all(),
                 ]),
+                $this->pageSchema(
+                    'CollectionPage',
+                    $name,
+                    $canonical,
+                    $description,
+                    $category?->created_at,
+                    $category?->updated_at,
+                ),
             ],
+            'published_at' => $category?->created_at?->toAtomString(),
+            'modified_at' => $category?->updated_at?->toAtomString(),
         ];
     }
 
@@ -200,20 +224,21 @@ final class SeoManager
             'image' => Setting::current()->logoUrl(),
             'type' => 'website',
             'schemas' => [
-                array_filter([
-                    '@context' => 'https://schema.org',
-                    '@type' => 'WebPage',
-                    'name' => $page->title,
-                    'url' => route('frontend.page', $page->slug),
-                    'description' => $description,
-                    'dateModified' => $page->updated_at?->toAtomString(),
-                    'isPartOf' => ['@type' => 'WebSite', 'url' => route('home')],
-                ]),
+                $this->pageSchema(
+                    'WebPage',
+                    $page->title,
+                    route('frontend.page', $page->slug),
+                    $description,
+                    $page->created_at,
+                    $page->updated_at,
+                ),
                 $this->breadcrumbs([
                     ['name' => __('Home'), 'url' => route('home')],
                     ['name' => $page->title, 'url' => route('frontend.page', $page->slug)],
                 ]),
             ],
+            'published_at' => $page->created_at?->toAtomString(),
+            'modified_at' => $page->updated_at?->toAtomString(),
         ];
     }
 
@@ -446,6 +471,50 @@ final class SeoManager
                 'item' => $item['url'],
             ], $items, array_keys($items)),
         ];
+    }
+
+    /**
+     * A page entity with the author, publisher and dates search and answer engines ask
+     * for. The Product, ItemList and Breadcrumb blocks stay separate and specific.
+     */
+    private function pageSchema(
+        string $type,
+        string $name,
+        string $url,
+        ?string $description,
+        ?DateTimeInterface $published,
+        ?DateTimeInterface $modified,
+    ): array {
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => $type,
+            '@id' => $url.'#webpage',
+            'url' => $url,
+            'name' => $name,
+            'headline' => $name,
+            'description' => $description,
+            'datePublished' => $published?->format(DATE_ATOM),
+            'dateModified' => $modified?->format(DATE_ATOM),
+            'author' => $this->organizationRef(),
+            'publisher' => $this->organizationRef(),
+            'isPartOf' => ['@type' => 'WebSite', 'url' => route('home')],
+        ], fn ($value): bool => $value !== null && $value !== '' && $value !== []);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function organizationRef(): array
+    {
+        $settings = Setting::current();
+
+        return array_filter([
+            '@type' => 'Organization',
+            'name' => $settings->shopName(),
+            'url' => route('home'),
+            'logo' => $settings->logoUrl(),
+            'sameAs' => array_values($settings->socialLinks()) ?: null,
+        ], fn ($value): bool => $value !== null && $value !== '' && $value !== []);
     }
 
     private function organizationSchema(): array

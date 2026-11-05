@@ -41,6 +41,10 @@ class FrontendSeoTest extends TestCase
             ->assertDontSee('name="keywords"', false)
             ->assertSee('"@type":"OnlineStore"', false)
             ->assertSee('"@type":"WebSite"', false)
+            ->assertSee('"@type":"WebPage"', false)
+            ->assertSee('"author"', false)
+            ->assertSee('"datePublished"', false)
+            ->assertSee('property="article:published_time"', false)
             ->assertSee('"@type":"SearchAction"', false);
     }
 
@@ -91,6 +95,9 @@ class FrontendSeoTest extends TestCase
             ->assertSee('"shippingDetails"', false)
             ->assertSee('"merchantReturnDays":3', false)
             ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('"@type":"WebPage"', false)
+            ->assertSee('"author"', false)
+            ->assertSee('"datePublished"', false)
             ->assertSee('WHP-001')
             ->assertSee('srcset=', false);
     }
@@ -103,6 +110,8 @@ class FrontendSeoTest extends TestCase
         $this->get(route('frontend.category', ['category' => $category->slug]))
             ->assertOk()
             ->assertSee('<meta name="robots" content="index,follow,max-image-preview:large', false)
+            ->assertSee('"@type":"CollectionPage"', false)
+            ->assertSee('"author"', false)
             ->assertSee('<link rel="canonical" href="'.route('frontend.category', ['category' => $category->slug]).'">', false);
 
         $this->get(route('frontend.search', ['category' => $category->slug]))

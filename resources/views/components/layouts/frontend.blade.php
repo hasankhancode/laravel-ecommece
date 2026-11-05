@@ -48,6 +48,12 @@
     @endif
     <meta name="robots" content="{{ $seo['robots'] ?? 'index,follow' }}">
     <link rel="canonical" href="{{ $seo['canonical'] ?? url()->current() }}">
+    @if (filled($seo['published_at'] ?? null))
+        <meta property="article:published_time" content="{{ $seo['published_at'] }}">
+    @endif
+    @if (filled($seo['modified_at'] ?? null))
+        <meta property="article:modified_time" content="{{ $seo['modified_at'] }}">
+    @endif
     <meta name="theme-color" content="{{ $primary }}">
 
     <meta property="og:type" content="{{ $seo['type'] ?? 'website' }}">
