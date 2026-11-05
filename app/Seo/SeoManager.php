@@ -75,7 +75,7 @@ final class SeoManager
             'title' => $this->title($product->name, $shop),
             'description' => $description === ''
                 ? null
-                : Str::limit($description, self::DESCRIPTION_LIMIT, ''),
+                : $this->metaText($description),
             'canonical' => route('frontend.product', $product),
             'robots' => 'index,follow',
             'image' => $product->images->first()?->url(),
@@ -98,6 +98,36 @@ final class SeoManager
         $text = preg_replace('/\s+/u', ' ', (string) $text) ?? '';
 
         return trim($text);
+    }
+
+    /**
+     * A meta description taken from the body: the last complete sentence that fits, or
+     * the last complete word when the first sentence is already too long.
+     */
+    private function metaText(string $text): string
+    {
+        if (mb_strlen($text) <= self::DESCRIPTION_LIMIT) {
+            return $text;
+        }
+
+        $slice = mb_substr($text, 0, self::DESCRIPTION_LIMIT);
+        $sentenceEnd = 0;
+
+        foreach (['.', '!', '?', '।'] as $mark) {
+            $position = mb_strrpos($slice, $mark);
+
+            if ($position !== false) {
+                $sentenceEnd = max($sentenceEnd, $position + 1);
+            }
+        }
+
+        if ($sentenceEnd >= 80) {
+            return trim(mb_substr($slice, 0, $sentenceEnd));
+        }
+
+        $space = mb_strrpos($slice, ' ');
+
+        return trim($space !== false && $space >= 80 ? mb_substr($slice, 0, $space) : $slice);
     }
 
     public function listing(
