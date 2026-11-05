@@ -375,7 +375,7 @@
                             <x-frontend.icon name="shield" :size="20" class="mt-0.5 text-accent" />
                             <div>
                                 <p class="font-semibold text-ink">{{ __('Returns') }}</p>
-                                <p class="mt-1">{{ __('Report damaged or wrong items within 24 hours of delivery.') }}</p>
+                                <p class="mt-1">{{ __('Report damaged or wrong items within 24 hours of delivery. Returns are accepted within 3 days of delivery.') }}</p>
                             </div>
                         </div>
                     </div>
