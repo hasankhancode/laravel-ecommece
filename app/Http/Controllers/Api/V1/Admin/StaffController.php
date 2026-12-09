@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Api\V1\Admin\Concerns\SerializesAdminData;
 use App\Http\Requests\Admin\AdminUser\StoreAdminRequest;
+use App\Http\Requests\Api\V1\Admin\Staff\UpdateStaffRolesRequest;
 use App\Models\Admin;
 use App\Models\Permission;
 use App\Models\Role;
@@ -78,13 +79,9 @@ class StaffController extends ApiController
         return $this->message(__('Staff account deleted.'));
     }
 
-    public function updateRoles(Request $request, Admin $admin): JsonResponse
+    public function updateRoles(UpdateStaffRolesRequest $request, Admin $admin): JsonResponse
     {
-        $data = $request->validate([
-            'role_ids' => ['required', 'array'],
-            'role_ids.*' => ['integer', 'exists:roles,id'],
-            'position' => ['sometimes', 'nullable', 'string', 'max:255'],
-        ]);
+        $data = $request->validated();
 
         $superAdminSlug = config('admin.super_admin_role');
         $superAdminRole = Role::query()->where('slug', $superAdminSlug)->first();

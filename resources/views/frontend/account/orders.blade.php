@@ -73,21 +73,5 @@
         @endif
     </div>
 
-    @if ($orders->hasPages())
-        <nav aria-label="{{ __('Pagination') }}" class="mt-6 flex items-center justify-between border-t border-line pt-4">
-            @if ($orders->onFirstPage())
-                <span class="micro text-ink-muted/50">{{ __('Previous') }}</span>
-            @else
-                <a href="{{ $orders->previousPageUrl() }}" rel="prev" class="micro text-ink-soft transition-colors hover:text-accent">{{ __('Previous') }}</a>
-            @endif
-
-            <span class="micro text-ink-muted">{{ __('Page :page of :last', ['page' => $orders->currentPage(), 'last' => $orders->lastPage()]) }}</span>
-
-            @if ($orders->hasMorePages())
-                <a href="{{ $orders->nextPageUrl() }}" rel="next" class="micro text-ink-soft transition-colors hover:text-accent">{{ __('Next') }}</a>
-            @else
-                <span class="micro text-ink-muted/50">{{ __('Next') }}</span>
-            @endif
-        </nav>
-    @endif
+    <x-frontend.pagination :paginator="$orders" />
 </x-layouts.account>

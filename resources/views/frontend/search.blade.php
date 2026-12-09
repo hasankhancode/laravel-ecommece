@@ -140,14 +140,15 @@
                                                     form="catalog-filters"
                                                     data-autosubmit
                                                     @checked(in_array($node->slug, $selectedSlugs, true))
-                                                    class="h-4 w-4 rounded border-line accent-[var(--color-accent)]"
+                                                    class="h-4 w-4 rounded border-line accent-accent"
                                                 >
                                                 <span>{{ $node->name }}</span>
                                             </label>
 
                                             @if ($node->children->isNotEmpty())
                                                 <ul class="mt-2 flex flex-col gap-2 pl-6">
-                                                    @foreach ($node->children->filter(fn ($child): bool => $child->isActive()) as $child)
+                                                    @foreach ($node->children as $child)
+                                                        @continue(! $child->isActive())
                                                         <li>
                                                             <label class="flex cursor-pointer items-center gap-2 text-[12.5px] text-ink-soft">
                                                                 <input
@@ -157,14 +158,15 @@
                                                                     form="catalog-filters"
                                                                     data-autosubmit
                                                                     @checked(in_array($child->slug, $selectedSlugs, true))
-                                                                    class="h-4 w-4 rounded border-line accent-[var(--color-accent)]"
+                                                                    class="h-4 w-4 rounded border-line accent-accent"
                                                                 >
                                                                 <span>{{ $child->name }}</span>
                                                             </label>
 
                                                             @if ($child->children->isNotEmpty())
                                                                 <ul class="mt-2 flex flex-col gap-2 pl-6">
-                                                                    @foreach ($child->children->filter(fn ($leaf): bool => $leaf->isActive()) as $leaf)
+                                                                    @foreach ($child->children as $leaf)
+                                                                        @continue(! $leaf->isActive())
                                                                         <li>
                                                                             <label class="flex cursor-pointer items-center gap-2 text-[12px] text-ink-muted">
                                                                                 <input
@@ -174,7 +176,7 @@
                                                                                     form="catalog-filters"
                                                                                     data-autosubmit
                                                                                     @checked(in_array($leaf->slug, $selectedSlugs, true))
-                                                                                    class="h-4 w-4 rounded border-line accent-[var(--color-accent)]"
+                                                                                    class="h-4 w-4 rounded border-line accent-accent"
                                                                                 >
                                                                                 <span>{{ $leaf->name }}</span>
                                                                             </label>
@@ -232,7 +234,7 @@
                                 >
                             </div>
 
-                            <div class="mt-2 flex items-center justify-between text-[12px] font-semibold text-ink [font-variant-numeric:tabular-nums]">
+                            <div class="mt-2 flex items-center justify-between text-[12px] font-semibold text-ink tabular-nums">
                                 <span data-price-min-label>{{ $money($minPrice) }}</span>
                                 <span data-price-max-label>{{ $money($maxPrice) }}</span>
                             </div>
@@ -278,29 +280,7 @@
                             @endforeach
                         </div>
 
-                        @if ($products->hasPages())
-                            <nav aria-label="{{ __('Pagination') }}" class="mt-10 flex items-center justify-between border-t border-line pt-5">
-                                @if ($products->onFirstPage())
-                                    <span class="micro text-ink-muted/50">{{ __('Previous') }}</span>
-                                @else
-                                    <a href="{{ $products->previousPageUrl() }}" rel="prev" class="micro text-ink-soft transition-colors hover:text-accent">
-                                        {{ __('Previous') }}
-                                    </a>
-                                @endif
-
-                                <span class="micro text-ink-muted">
-                                    {{ __('Page :page of :last', ['page' => $products->currentPage(), 'last' => $products->lastPage()]) }}
-                                </span>
-
-                                @if ($products->hasMorePages())
-                                    <a href="{{ $products->nextPageUrl() }}" rel="next" class="micro text-ink-soft transition-colors hover:text-accent">
-                                        {{ __('Next') }}
-                                    </a>
-                                @else
-                                    <span class="micro text-ink-muted/50">{{ __('Next') }}</span>
-                                @endif
-                            </nav>
-                        @endif
+                        <x-frontend.pagination :paginator="$products" class="mt-10 flex items-center justify-between border-t border-line pt-5" />
                     @endif
                 </div>
             </div>

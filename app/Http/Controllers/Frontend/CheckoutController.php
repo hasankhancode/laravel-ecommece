@@ -6,6 +6,7 @@ use App\Frontend\Cart;
 use App\Frontend\Checkout;
 use App\Frontend\OrderToken;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Frontend\ApplyCouponRequest;
 use App\Http\Requests\Frontend\StoreCheckoutRequest;
 use App\Models\DeliveryArea;
 use App\Models\Order;
@@ -64,13 +65,9 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function applyCoupon(Request $request): JsonResponse
+    public function applyCoupon(ApplyCouponRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'coupon_code' => ['required', 'string', 'max:64'],
-            'delivery_area_id' => ['nullable', 'integer'],
-            'phone' => ['nullable', 'string', 'max:32'],
-        ]);
+        $validated = $request->validated();
 
         $this->checkout->remember($validated['coupon_code']);
 

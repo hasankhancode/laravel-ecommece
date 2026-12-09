@@ -1,4 +1,4 @@
-<section class="store-block" aria-labelledby="home-department-{{ $section->id }}">
+<section class="flex flex-col gap-3.5" aria-labelledby="home-department-{{ $section->id }}">
     <x-frontend.section-heading
         :id="'home-department-'.$section->id"
         :title="$section->name"
@@ -25,7 +25,7 @@
         </nav>
     @endif
 
-    <div class="store-product-grid">
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
         @foreach ($section->products as $product)
             <x-frontend.product-card :product="$product" />
         @endforeach

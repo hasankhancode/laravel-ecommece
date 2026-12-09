@@ -5,14 +5,13 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\Admin\Concerns\SerializesAdminData;
 use App\Http\Requests\Admin\Slider\StoreSliderRequest;
 use App\Http\Requests\Admin\Slider\UpdateSliderRequest;
+use App\Http\Requests\Api\V1\Admin\Slider\UpdateSliderDetailsRequest;
 use App\Models\Slider;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Image\ImageException;
 use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class SliderController extends ApiController
@@ -99,15 +98,9 @@ class SliderController extends ApiController
         return $this->ok($this->sliderData($slider->refresh()));
     }
 
-    public function updateDetails(Request $request, Slider $slider): JsonResponse
+    public function updateDetails(UpdateSliderDetailsRequest $request, Slider $slider): JsonResponse
     {
-        $data = $request->validate([
-            'link' => ['sometimes', 'nullable', 'string', 'max:2048'],
-            'status' => ['sometimes', Rule::in([Slider::STATUS_ACTIVE, Slider::STATUS_INACTIVE])],
-            'position' => ['sometimes', 'integer', 'min:0', 'max:999'],
-        ]);
-
-        $slider->update($data);
+        $slider->update($request->validated());
 
         return $this->ok($this->sliderData($slider->refresh()));
     }

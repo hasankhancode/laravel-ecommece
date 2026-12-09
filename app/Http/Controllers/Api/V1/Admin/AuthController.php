@@ -3,24 +3,22 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Api\V1\Admin\Concerns\SerializesAdminData;
+use App\Http\Requests\Api\V1\Admin\Auth\LoginRequest;
+use App\Http\Requests\Api\V1\Admin\Auth\UpdatePasswordRequest;
+use App\Http\Requests\Api\V1\Admin\Auth\UpdateProfileRequest;
 use App\Models\Admin;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends ApiController
 {
     use SerializesAdminData;
 
-    public function login(Request $request): JsonResponse
+    public function login(LoginRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-            'device_name' => ['nullable', 'string', 'max:255'],
-        ]);
+        $data = $request->validated();
 
         $admin = Admin::query()->where('email', $data['email'])->first();
 
@@ -53,31 +51,22 @@ class AuthController extends ApiController
         return $this->message(__('Signed out.'));
     }
 
-    public function updateProfile(Request $request): JsonResponse
+    public function updateProfile(UpdateProfileRequest $request): JsonResponse
     {
         /** @var Admin $admin */
         $admin = $request->user();
 
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'position' => ['nullable', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('admins', 'email')->ignore($admin->getKey())],
-        ]);
-
-        $admin->update($data);
+        $admin->update($request->validated());
 
         return $this->ok($this->adminData($admin->refresh()));
     }
 
-    public function updatePassword(Request $request): JsonResponse
+    public function updatePassword(UpdatePasswordRequest $request): JsonResponse
     {
         /** @var Admin $admin */
         $admin = $request->user();
 
-        $data = $request->validate([
-            'current_password' => ['required', 'string'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        $data = $request->validated();
 
         if (! Hash::check($data['current_password'], $admin->password)) {
             throw ValidationException::withMessages([

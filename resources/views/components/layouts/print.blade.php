@@ -33,11 +33,18 @@
             }
         </style>
     </head>
-    <body class="print-body" data-auto-print>
-        <div class="print-toolbar" role="toolbar" aria-label="{{ __('Print') }}">
-            <a href="{{ route('admin.orders.index') }}" class="print-toolbar-action">{{ __('Back to orders') }}</a>
+    <body class="bg-surface text-ink print:bg-white" data-auto-print>
+        <div class="fixed top-0 right-0 z-20 flex items-center gap-2 px-4 py-3 print:hidden" role="toolbar" aria-label="{{ __('Print') }}">
+            <a
+                href="{{ route('admin.orders.index') }}"
+                class="inline-flex h-9 items-center rounded-admin border border-line-strong bg-surface px-3.5 font-sans text-[13px] font-semibold text-ink no-underline hover:border-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >{{ __('Back to orders') }}</a>
 
-            <button type="button" data-print-button class="print-toolbar-button">
+            <button
+                type="button"
+                data-print-button
+                class="inline-flex h-9 cursor-pointer items-center rounded-admin border border-accent bg-accent px-3.5 font-sans text-[13px] font-semibold text-surface hover:border-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
                 {{ $button ?? __('Print') }}
             </button>
         </div>

@@ -3,7 +3,7 @@
 @endphp
 
 <x-layouts.frontend>
-    <div class="store-home">
+    <div class="pb-2">
         @if ($sliders->isNotEmpty())
             <x-frontend.slider :sliders="$sliders" :shop-name="$shopName" />
         @else
@@ -27,7 +27,7 @@
         @endif
 
         <div
-            class="store-wrap"
+            class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-3 pt-8 sm:px-5 md:gap-9 md:pt-10 lg:px-10"
             data-home-feed
             data-sections-url="{{ route('frontend.sections') }}"
             data-next-page="{{ $sections->hasMorePages() ? $sections->currentPage() + 1 : '' }}"
@@ -36,7 +36,7 @@
             <x-frontend.category-strip :categories="$categories" :href="route('frontend.search')" />
 
             @if ($products->isNotEmpty())
-                <section class="store-block" aria-labelledby="home-top-picks">
+                <section class="flex flex-col gap-3.5" aria-labelledby="home-top-picks">
                     <x-frontend.section-heading
                         id="home-top-picks"
                         :title="__('Top Selling Products')"
@@ -45,7 +45,7 @@
                     />
 
                     <div class="store-top-picks" data-top-picks>
-                        <div class="store-product-grid store-top-picks-rail" data-top-picks-rail>
+                        <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5 store-top-picks-rail" data-top-picks-rail>
                             @foreach ($products as $product)
                                 <x-frontend.product-card :product="$product" />
                             @endforeach
@@ -62,9 +62,9 @@
                     </div>
                 </section>
             @else
-                <section class="store-empty" aria-labelledby="home-empty">
-                    <h2 id="home-empty" class="store-empty-title">{{ __('The catalog is being prepared.') }}</h2>
-                    <p class="store-empty-text">
+                <section class="border-t border-line py-14" aria-labelledby="home-empty">
+                    <h2 id="home-empty" class="font-display text-[26px] font-semibold leading-[1.2] text-ink">{{ __('The catalog is being prepared.') }}</h2>
+                    <p class="mt-2.5 max-w-[42ch] text-[14px] leading-[1.6] text-ink-muted">
                         {{ __('The shop adds its pieces here as they are published. Please look again soon.') }}
                     </p>
                 </section>

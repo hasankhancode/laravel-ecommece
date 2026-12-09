@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class OrderController extends Controller
 {
@@ -52,7 +53,7 @@ class OrderController extends Controller
         /** @var Customer $customer */
         $customer = $request->user('customer');
 
-        abort_unless((int) $order->customer_id === (int) $customer->getKey(), 404);
+        abort_unless(Gate::forUser($customer)->allows('view', $order), 404);
 
         $order->load(['items', 'statusHistories', 'shipment.courier']);
 

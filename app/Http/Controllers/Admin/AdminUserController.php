@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -55,11 +56,15 @@ class AdminUserController extends Controller
      */
     public function store(StoreAdminRequest $request): RedirectResponse
     {
-        $admin = Admin::query()->create(
-            $request->safe()->only(['name', 'position', 'email', 'password']),
-        );
+        $admin = DB::transaction(function () use ($request): Admin {
+            $admin = Admin::query()->create(
+                $request->safe()->only(['name', 'position', 'email', 'password']),
+            );
 
-        $admin->roles()->sync($request->input('roles', []));
+            $admin->roles()->sync($request->input('roles', []));
+
+            return $admin;
+        });
 
         return redirect()
             ->route('admin.admins.index')
@@ -88,9 +93,10 @@ class AdminUserController extends Controller
             throw ValidationException::withMessages(['roles' => $message]);
         }
 
-        $admin->roles()->sync($roleIds);
-
-        $admin->update(['position' => $request->input('position')]);
+        DB::transaction(function () use ($admin, $roleIds, $request): void {
+            $admin->roles()->sync($roleIds);
+            $admin->update(['position' => $request->input('position')]);
+        });
 
         return redirect()
             ->route('admin.admins.index')

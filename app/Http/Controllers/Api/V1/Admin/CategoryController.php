@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Admin\Concerns\StoresImages;
 use App\Http\Controllers\Api\V1\Admin\Concerns\SerializesAdminData;
+use App\Http\Requests\Api\V1\Admin\Category\SaveCategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 
 class CategoryController extends ApiController
 {
@@ -27,9 +27,9 @@ class CategoryController extends ApiController
         return $this->ok($categories->map(fn (Category $category): array => $this->categoryData($category))->values()->all());
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(SaveCategoryRequest $request): JsonResponse
     {
-        $data = $this->validated($request);
+        $data = $request->validated();
 
         $category = Category::query()->create([
             ...$data,
@@ -43,9 +43,9 @@ class CategoryController extends ApiController
         return $this->ok($this->categoryData($category->loadCount('products')), ['created' => true]);
     }
 
-    public function update(Request $request, Category $category): JsonResponse
+    public function update(SaveCategoryRequest $request, Category $category): JsonResponse
     {
-        $data = $this->validated($request, $category);
+        $data = $request->validated();
 
         if (array_key_exists('slug', $data) && blank($data['slug'])) {
             $data['slug'] = Category::uniqueSlug($data['name'] ?? $category->name, $category->getKey());
@@ -77,20 +77,6 @@ class CategoryController extends ApiController
         $category->delete();
 
         return $this->message(__('Category deleted.'));
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function validated(Request $request, ?Category $category = null): array
-    {
-        return $request->validate([
-            'name' => [$category === null ? 'required' : 'sometimes', 'string', 'max:255'],
-            'parent_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
-            'slug' => ['sometimes', 'nullable', 'string', 'max:255', Rule::unique('categories', 'slug')->ignore($category?->getKey())],
-            'status' => ['sometimes', Rule::in([Category::STATUS_ACTIVE, Category::STATUS_INACTIVE])],
-            'icon' => ['sometimes', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-        ]);
     }
 
     private function storeIcon(Request $request, ?string $previous): string

@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Frontend\TrackOrderRequest;
 use App\Models\Customer;
 use App\Models\Order;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
 
 class OrderTrackingController extends Controller
 {
@@ -23,12 +23,9 @@ class OrderTrackingController extends Controller
      * always reads the same, so the form cannot be used to find out which invoices or
      * numbers exist.
      */
-    public function track(Request $request): View
+    public function track(TrackOrderRequest $request): View
     {
-        $validated = $request->validate([
-            'invoice' => ['required', 'string', 'max:32'],
-            'phone' => ['required', 'string', 'max:32'],
-        ]);
+        $validated = $request->validated();
 
         $id = $this->invoiceId($validated['invoice']);
         $phone = Customer::normalizePhone($validated['phone']);

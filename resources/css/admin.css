@@ -246,56 +246,6 @@
  | class. `break-after` sits on every second invoice and on every sticker but the last, so a
  | sheet is never followed by a blank one.
  */
-.print-body {
-    background: var(--color-surface);
-    color: var(--color-ink);
-}
-
-.print-toolbar {
-    position: fixed;
-    top: 0;
-    right: 0;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
-}
-
-.print-toolbar-action,
-.print-toolbar-button {
-    display: inline-flex;
-    height: 2.25rem;
-    align-items: center;
-    border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-admin);
-    background: var(--color-surface);
-    padding: 0 0.9rem;
-    font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-ink);
-    text-decoration: none;
-}
-
-.print-toolbar-action:hover,
-.print-toolbar-button:hover {
-    border-color: var(--color-ink-muted);
-}
-
-.print-toolbar-action:focus-visible,
-.print-toolbar-button:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-}
-
-.print-toolbar-button {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-surface);
-    cursor: pointer;
-}
-
 /* The invoice sheet: two invoices to an A4 page, each half the printable height. */
 .print-invoices {
     padding-top: 3.5rem;
@@ -346,14 +296,6 @@
 }
 
 @media print {
-    .print-body {
-        background: #fff;
-    }
-
-    .print-toolbar {
-        display: none;
-    }
-
     .print-invoices,
     .print-stickers {
         padding-top: 0;
